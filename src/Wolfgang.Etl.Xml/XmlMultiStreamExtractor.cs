@@ -28,6 +28,15 @@ namespace Wolfgang.Etl.Xml;
 /// error policy aborted) are not opened or disposed by the extractor; the caller still owns them, which is
 /// why a lazy sequence such as <c>Select(File.OpenRead)</c> is the intended shape.
 /// Extraction stops when the enumerable is exhausted or <see cref="ExtractorBase{TSource, TProgress}.MaximumItemCount"/> is reached.
+/// <para>
+/// <b>Synchronous I/O.</b> <see cref="System.Xml.Serialization.XmlSerializer"/> has no asynchronous API, so each
+/// record is read with synchronous read calls on the caller's stream even though this stage's API is
+/// asynchronous. A stream that forbids synchronous I/O (for example an ASP.NET Core request or response body with
+/// <c>AllowSynchronousIO = false</c>) makes the stage throw <see cref="InvalidOperationException"/>, and on file or
+/// network streams each buffer fill blocks a thread-pool thread. Workaround: buffer each input first with
+/// <c>await source.CopyToAsync(memoryStream)</c>, rewind it, and extract from the <see cref="MemoryStream"/>.
+/// Real asynchronous I/O is tracked in https://github.com/Chris-Wolfgang/ETL-Xml/issues/612.
+/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -322,18 +331,25 @@ public sealed class XmlMultiStreamExtractor<[DynamicallyAccessedMembers(XmlSeria
 
 
 
+    // One path whether or not settings were supplied (#571): the reader is always built from a clone of the
+    // caller's settings, or from the library default (DTDs prohibited, no resolver), matching the single-stream
+    // extractor on every target framework.
     private TRecord? DeserializeFromStream(Stream stream)
     {
-        if (_readerSettings is not null)
-        {
-            var settings = _readerSettings.Clone();
-            settings.CloseInput = false;
-            using var reader = XmlReader.Create(stream, settings);
-            return (TRecord?)XmlSerialization.Deserialize(Serializer, reader);
-        }
-
-        return (TRecord?)XmlSerialization.Deserialize(Serializer, stream);
+        var settings = _readerSettings?.Clone() ?? CreateDefaultReaderSettings();
+        settings.CloseInput = false;
+        using var reader = XmlReader.Create(stream, settings);
+        return (TRecord?)XmlSerialization.Deserialize(Serializer, reader);
     }
+
+
+
+    private static XmlReaderSettings CreateDefaultReaderSettings() =>
+        new()
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+        };
 
 
 
