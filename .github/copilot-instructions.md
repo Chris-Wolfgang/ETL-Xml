@@ -8,8 +8,8 @@
 records, the `XmlReport` progress type, and the `EtlPipeline` source/sink extension methods.
 
 - **Target frameworks (src)**: `net462`, `net481`, `netstandard2.0`, `net5.0`, `net6.0`, `net7.0`,
-  `net8.0`, `net10.0` (see `src/Wolfgang.Etl.Xml/Wolfgang.Etl.Xml.csproj`)
-- **Unit-test frameworks**: `net462`-`net481`, `netcoreapp3.1`, `net5.0`-`net10.0`
+  `net8.0`, `net10.0`, `net11.0` (see `src/Wolfgang.Etl.Xml/Wolfgang.Etl.Xml.csproj`)
+- **Unit-test frameworks**: `net462`-`net481`, `netcoreapp3.1`, `net5.0`-`net11.0`
 - **Solution**: `ETL-Xml.slnx`
 - **Language**: C# (`LangVersion` `latest`, set in `Directory.Build.props`)
 

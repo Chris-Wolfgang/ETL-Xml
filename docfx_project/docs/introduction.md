@@ -23,7 +23,7 @@ This library implements the Extract-Transform-Load (ETL) pattern for XML data. I
 - **Metrics** — `System.Diagnostics.Metrics` counters and an operation-duration histogram on the `Wolfgang.Etl.Xml` meter.
 - **Dry run** — `IsDryRun` on the loader options enumerates and counts without writing.
 - **`IBufferWriter<byte>` destinations** — Both loaders can write to a buffer writer instead of a `Stream`.
-- **Multi-TFM support** — Targets .NET Framework 4.6.2 and 4.8.1, .NET Standard 2.0, and .NET 5.0, 6.0, 7.0, 8.0 and 10.0.
+- **Multi-TFM support** — Targets .NET Framework 4.6.2 and 4.8.1, .NET Standard 2.0, and .NET 5.0, 6.0, 7.0, 8.0, 10.0 and 11.0.
 
 ## Getting Help
 
