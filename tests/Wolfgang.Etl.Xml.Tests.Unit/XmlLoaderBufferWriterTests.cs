@@ -52,6 +52,36 @@ internal sealed class TestBufferWriter : IBufferWriter<byte>
 }
 
 
+
+/// <summary>
+/// A <see cref="TestBufferWriter"/> wrapper that counts how many times the adapter asks for memory
+/// (<see cref="IBufferWriter{T}.GetSpan"/> or <see cref="IBufferWriter{T}.GetMemory"/>).
+/// </summary>
+internal sealed class RequestCountingBufferWriter : IBufferWriter<byte>
+{
+    private readonly TestBufferWriter _inner = new();
+
+
+    public int RequestCount { get; private set; }
+
+
+    public ReadOnlySpan<byte> WrittenSpan => _inner.WrittenSpan;
+
+
+    public void Advance(int count) => _inner.Advance(count);
+
+
+    public Memory<byte> GetMemory(int sizeHint = 0)
+    {
+        RequestCount++;
+        return _inner.GetMemory(sizeHint);
+    }
+
+
+    public Span<byte> GetSpan(int sizeHint = 0) => GetMemory(sizeHint).Span;
+}
+
+
 /// <summary>
 /// Verifies the <see cref="IBufferWriter{T}"/>-of-bytes loader overloads (#8): serialized bytes flow
 /// into the caller's buffer writer and produce exactly the same XML as the stream overloads, and the
@@ -201,6 +231,26 @@ public sealed class XmlLoaderBufferWriterTests
         var ex = Assert.Throws<ArgumentNullException>(() => stream.Write(null!, 0, 0));
 
         Assert.Equal("buffer", ex.ParamName);
+    }
+
+
+
+    [Fact]
+    public void BufferWriterStream_Write_when_count_is_zero_does_not_request_a_buffer()
+    {
+        var bufferWriter = new RequestCountingBufferWriter();
+        var stream = new BufferWriterStream(bufferWriter);
+
+        stream.Write(new byte[] { 1, 2, 3 }, 1, 0);
+
+        // A zero-length write must not ask the buffer writer for memory: GetSpan(0) still returns
+        // a non-empty span, so a PipeWriter or ArrayBufferWriter would allocate for nothing.
+        Assert.Equal(0, bufferWriter.RequestCount);
+
+        stream.Write(new byte[] { 1, 2, 3 }, 1, 2);
+
+        Assert.Equal(1, bufferWriter.RequestCount);
+        Assert.Equal(new byte[] { 2, 3 }, bufferWriter.WrittenSpan.ToArray());
     }
 #pragma warning restore RS0030
 
