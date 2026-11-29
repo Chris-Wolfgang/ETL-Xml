@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using Microsoft.Extensions.Logging;
+using Wolfgang.Etl.ErrorPolicies;
 using Wolfgang.Etl.TestKit.Xunit;
 using Wolfgang.Etl.Xml.Tests.Unit.TestModels;
 using static Wolfgang.Etl.Xml.Tests.Unit.TestModels.XmlTestData;
@@ -684,7 +686,7 @@ public sealed class XmlDiagnosticsMutationTests
         var logger = new CapturingLogger<XmlMultiStreamLoader<XmlMultiStreamErrorPolicyTests.ConditionalRecord>>();
         var loader = new XmlMultiStreamLoader<XmlMultiStreamErrorPolicyTests.ConditionalRecord>(_ => new MemoryStream(), logger)
         {
-            ErrorPolicy = Wolfgang.Etl.ErrorPolicies.ItemErrorPolicy.Skip,
+            ErrorPolicy = ItemErrorPolicy.Skip,
         };
         var items = new[]
         {
@@ -714,7 +716,7 @@ public sealed class XmlDiagnosticsMutationTests
             => throw new IOException("disk full");
 
 
-        public override System.Threading.Tasks.Task FlushAsync(System.Threading.CancellationToken cancellationToken)
+        public override Task FlushAsync(CancellationToken cancellationToken)
             => throw new IOException("disk full");
     }
 

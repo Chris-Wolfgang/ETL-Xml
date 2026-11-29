@@ -196,13 +196,16 @@ public sealed class XmlInjectedProgressTimerTests
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     private sealed class SubscriptionCountingTimer : IProgressTimer
     {
-        public int Subscriptions { get; private set; }
+        private readonly List<System.Action?> _handlers = new();
+
+
+        public int Subscriptions => _handlers.Count;
 
 
         public event System.Action? Elapsed
         {
-            add => Subscriptions++;
-            remove { }
+            add => _handlers.Add(value);
+            remove => _handlers.Remove(value);
         }
 
 
