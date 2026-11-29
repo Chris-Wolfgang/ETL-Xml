@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using System.Xml.Serialization;
@@ -356,5 +357,46 @@ public class XmlMultiStreamLoaderTests
                 NullLogger<XmlMultiStreamLoader<PersonRecord>>.Instance
             )
         );
+    }
+
+
+
+    [Fact]
+    public async Task LoadAsync_when_IsDryRun_and_the_token_is_cancelled_mid_run_stops_before_the_next_item()
+    {
+        using var cts = new CancellationTokenSource();
+        var sut = new XmlMultiStreamLoader<PersonRecord>
+        (
+            NewMemoryStream,
+            new XmlMultiStreamLoaderOptions { IsDryRun = true }
+        );
+
+        // The source ignores the token, so only the loader's own per-item check can stop the run.
+        await Assert.ThrowsAnyAsync<OperationCanceledException>
+        (
+            () => sut.LoadAsync(CancelAfterFirstItemAsync(cts), cts.Token)
+        );
+
+        Assert.Equal(1, sut.CurrentItemCount);
+    }
+
+
+
+    // Yields the first item, then cancels the token and keeps yielding without observing it.
+    private static async IAsyncEnumerable<PersonRecord> CancelAfterFirstItemAsync(CancellationTokenSource cts)
+    {
+        await Task.Yield();
+        yield return SourceItems[0];
+
+#if NET8_0_OR_GREATER
+        await cts.CancelAsync();
+#else
+        cts.Cancel();
+#endif
+
+        foreach (var item in SourceItems.Skip(1))
+        {
+            yield return item;
+        }
     }
 }
