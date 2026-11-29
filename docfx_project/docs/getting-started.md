@@ -4,7 +4,7 @@ This guide will help you quickly get up and running with Wolfgang.Etl.Xml.
 
 ## Prerequisites
 
-- .NET 10.0 SDK to build the repository. The package itself runs on .NET Framework 4.6.2+, .NET Standard 2.0 and .NET 5.0+.
+- .NET 11.0 SDK to build the repository. The package itself runs on .NET Framework 4.6.2+, .NET Standard 2.0 and .NET 5.0+.
 - (Optional) A logging provider (e.g. `Microsoft.Extensions.Logging`)
 
 ## Installation

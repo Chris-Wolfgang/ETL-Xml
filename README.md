@@ -312,7 +312,7 @@ Every measurement is tagged with `etl.operation` (`extract` / `load`),
 | Custom XML settings | Accept `XmlReaderSettings` and `XmlWriterSettings` for full control over XML behavior |
 | Compressed streams | Works over any `Stream`, so gzip/deflate/Brotli is transparent — wrap in `GZipStream` for `.xml.gz` |
 | Structured logging | High-performance `LoggerMessage`-based logging with categorized event IDs |
-| Multi-TFM | Targets .NET Framework 4.6.2+, .NET Standard 2.0, .NET 5.0–7.0, .NET 8.0, and .NET 10.0 |
+| Multi-TFM | Targets .NET Framework 4.6.2+, .NET Standard 2.0, .NET 5.0–7.0, .NET 8.0, .NET 10.0, and .NET 11.0 |
 
 ### Extractors
 
@@ -471,7 +471,7 @@ stream (see [Synchronous I/O inside the async APIs](#synchronous-io-inside-the-a
 ## Building from Source
 
 ### Prerequisites
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download) (older SDKs work for restoring the older TFMs but the build/test matrix targets the full range up to .NET 10.0)
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/download) (older SDKs work for restoring the older TFMs but the build/test matrix targets the full range up to .NET 11.0)
 - Optional: [PowerShell Core](https://github.com/PowerShell/PowerShell) for formatting scripts
 
 ### Test matrix
@@ -481,7 +481,7 @@ Every pull request runs the test suite on five legs (`.github/workflows/pr.yaml`
 | Leg | Job | Target frameworks |
 |-----|-----|-------------------|
 | linux-x64 | Stage 1 (coverage gate) | netcoreapp3.1, net5.0 and later |
-| windows-x64 | Stage 2 | every TFM, net462 to net10.0 |
+| windows-x64 | Stage 2 | every TFM, net462 to net11.0 |
 | macos-arm64 | Stage 3 | net6.0 and later |
 | linux-arm64 | Stage 4 (`ubuntu-24.04-arm`) | net6.0 and later |
 | windows-arm64 | Stage 5 (`windows-11-arm`) | net6.0 and later |

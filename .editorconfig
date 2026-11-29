@@ -372,6 +372,22 @@ dotnet_diagnostic.S3216.severity = suggestion   # SonarAnalyzer: ConfigureAwait
 dotnet_diagnostic.RS0016.severity = warning  # PublicApiAnalyzers: symbol not declared in the public API files
 dotnet_diagnostic.RS0037.severity = warning  # PublicApiAnalyzers: public API entry missing nullability annotation
 
+# BCL polyfills (#629). Each declares the framework's own namespace on purpose: the compiler
+# and the trim/AOT analyzers recognise these attributes only by full name, so ReSharper's
+# CheckNamespace (namespace must match the folder) can never be met here. The
+# `// ReSharper disable once CheckNamespace` comment above each namespace is not honoured
+# reliably by InspectCode on this multi-TFM project: two local runs on the same commit
+# reported different polyfill files, and code-scanning alerts 855-858 opened and closed
+# without the files changing. Turned off for these files only.
+[src/Wolfgang.Etl.Xml/Properties/{DynamicallyAccessedMemberTypes,DynamicallyAccessedMembersAttribute,IsExternalInit,RequiresDynamicCodeAttribute,RequiresUnreferencedCodeAttribute,UnconditionalSuppressMessageAttribute}.cs]
+resharper_check_namespace_highlighting = none
+
+# The polyfill must mirror the BCL attribute's public shape, including MemberTypes' getter,
+# which only trim tooling reads; the [SuppressMessage] on the class is not honoured reliably
+# either (alert 855).
+[src/Wolfgang.Etl.Xml/Properties/DynamicallyAccessedMembersAttribute.cs]
+resharper_unused_auto_property_accessor_global_highlighting = none
+
 # Test projects - relaxed naming, no doc requirements
 [tests/**/*.cs]
 # Allow Test_Method_Names_With_Underscores
