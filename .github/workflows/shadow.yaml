@@ -127,6 +127,7 @@ jobs:
         with:
           dotnet-version: |
             10.0.x
+            11.0.x
 
       - name: Build (Release)
         shell: bash
