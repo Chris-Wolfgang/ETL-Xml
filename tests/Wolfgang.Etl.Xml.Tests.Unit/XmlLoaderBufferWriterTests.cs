@@ -191,6 +191,20 @@ public sealed class XmlLoaderBufferWriterTests
     }
 
 
+    // The synchronous Write override is the adapter's contract (the XmlSerializer writes synchronously).
+#pragma warning disable RS0030
+    [Fact]
+    public void BufferWriterStream_Write_when_buffer_is_null_throws_ArgumentNullException()
+    {
+        var stream = new BufferWriterStream(new TestBufferWriter());
+
+        var ex = Assert.Throws<ArgumentNullException>(() => stream.Write(null!, 0, 0));
+
+        Assert.Equal("buffer", ex.ParamName);
+    }
+#pragma warning restore RS0030
+
+
     [Fact]
     public async Task BufferWriterStream_FlushAsync_when_token_is_cancelled_returns_a_cancelled_task()
     {

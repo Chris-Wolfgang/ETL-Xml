@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
 using Microsoft.Extensions.Logging;
+using Wolfgang.Etl.ErrorPolicies;
 using Wolfgang.Etl.TestKit.Xunit;
 using Wolfgang.Etl.Xml.Tests.Unit.TestModels;
 using static Wolfgang.Etl.Xml.Tests.Unit.TestModels.XmlTestData;
@@ -615,6 +617,108 @@ public sealed class XmlDiagnosticsMutationTests
         Assert.Contains("Reached MaximumItemCount of 1. Stopping.", logger.Messages);
     }
 
+
+
+    // ── SingleStream loader: a failed load flushes its partial output ─────────
+
+    private const string AbandonedFlushFailedMessage =
+        "Flushing the partial output of a failed load also failed; the original failure is reported.";
+
+
+    [Fact]
+    public async Task SingleStreamLoader_when_source_fails_before_the_first_record_flushes_the_unclosed_root()
+    {
+        // XmlSerializer flushes the writer after each record, so only a failure before the first
+        // record leaves the prolog and root start tag in the writer's buffer.
+        using var stream = new MemoryStream();
+        var loader = new XmlSingleStreamLoader<PersonRecord>(stream, new XmlSingleStreamLoaderOptions { LeaveOpen = true });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => loader.LoadAsync(FailOnFirstRecord()));
+
+        var content = Encoding.UTF8.GetString(stream.ToArray());
+        Assert.Contains("<ArrayOfPersonRecord", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("</ArrayOfPersonRecord>", content, StringComparison.Ordinal);
+    }
+
+
+    [Fact]
+    public async Task SingleStreamLoader_when_flushing_a_failed_load_fails_logs_the_flush_failure()
+    {
+        var logger = new CapturingLogger<XmlSingleStreamLoader<PersonRecord>>();
+        var loader = new XmlSingleStreamLoader<PersonRecord>
+        (
+            new ThrowingFlushStream(),
+            new XmlWriterSettings(),
+            logger,
+            new XmlSingleStreamLoaderOptions { LeaveOpen = true }
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => loader.LoadAsync(FailOnFirstRecord()));
+
+        Assert.Contains(logger.Messages, m => string.Equals(m, AbandonedFlushFailedMessage, StringComparison.Ordinal));
+    }
+
+
+    [Fact]
+    public async Task SingleStreamLoader_when_a_dry_run_fails_does_not_log_a_flush_failure()
+    {
+        using var stream = new MemoryStream();
+        var logger = new CapturingLogger<XmlSingleStreamLoader<PersonRecord>>();
+        var loader = new XmlSingleStreamLoader<PersonRecord>
+        (
+            stream,
+            new XmlWriterSettings(),
+            logger,
+            new XmlSingleStreamLoaderOptions { LeaveOpen = true, IsDryRun = true }
+        );
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => loader.LoadAsync(FailOnFirstRecord()));
+
+        Assert.DoesNotContain(logger.Messages, m => string.Equals(m, AbandonedFlushFailedMessage, StringComparison.Ordinal));
+    }
+
+
+    // ── MultiStream loader: a skipped record does not use up a stream index ───
+
+    [Fact]
+    public async Task MultiStreamLoader_when_a_record_is_skipped_by_the_error_policy_does_not_advance_the_stream_index()
+    {
+        var logger = new CapturingLogger<XmlMultiStreamLoader<XmlMultiStreamErrorPolicyTests.ConditionalRecord>>();
+        var loader = new XmlMultiStreamLoader<XmlMultiStreamErrorPolicyTests.ConditionalRecord>(_ => new MemoryStream(), logger)
+        {
+            ErrorPolicy = ItemErrorPolicy.Skip,
+        };
+        var items = new[]
+        {
+            new XmlMultiStreamErrorPolicyTests.ConditionalRecord { Explode = false },
+            new XmlMultiStreamErrorPolicyTests.ConditionalRecord { Explode = true },
+            new XmlMultiStreamErrorPolicyTests.ConditionalRecord { Explode = false },
+        };
+
+        await loader.LoadAsync(items.ToAsyncEnumerable());
+
+        Assert.Contains(logger.Messages, m => m.Contains("Loaded item 1 to stream 0.", StringComparison.Ordinal));
+        Assert.Contains(logger.Messages, m => m.Contains("Loaded item 2 to stream 1.", StringComparison.Ordinal));
+    }
+
+
+    private static IAsyncEnumerable<PersonRecord> FailOnFirstRecord() =>
+        TwoPeople
+            .ToAsyncEnumerable()
+            .Select<PersonRecord, PersonRecord>(_ => throw new InvalidOperationException("source failed"));
+
+
+    // Accepts writes but fails every flush, so the abandoned-writer flush of a failed load fails.
+    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    private sealed class ThrowingFlushStream : MemoryStream
+    {
+        public override void Flush()
+            => throw new IOException("disk full");
+
+
+        public override Task FlushAsync(CancellationToken cancellationToken)
+            => throw new IOException("disk full");
+    }
 
 
     // ── Test logger ───────────────────────────────────────────────────────────
