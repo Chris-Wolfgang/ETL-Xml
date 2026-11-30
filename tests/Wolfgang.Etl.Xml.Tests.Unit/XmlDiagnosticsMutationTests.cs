@@ -302,6 +302,63 @@ public sealed class XmlDiagnosticsMutationTests
     }
 
 
+    // ── SingleStream extractor: non-element nodes between and after records ───
+
+    [Fact]
+    public async Task SingleStreamExtractor_when_text_sits_between_records_ignores_it()
+    {
+        // Only an element at depth 1 is a record. A guard that mutates to "an element OR anything
+        // at depth 1" hands the stray text node to the serializer, which rejects it.
+        const string xml =
+            "<ArrayOfPersonRecord>" +
+            "<PersonRecord><FirstName>Alice</FirstName><LastName>Smith</LastName><Age>30</Age></PersonRecord>" +
+            "stray text" +
+            "<PersonRecord><FirstName>Bob</FirstName><LastName>Jones</LastName><Age>25</Age></PersonRecord>" +
+            "</ArrayOfPersonRecord>";
+        using var source = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+
+        var extractor = new XmlSingleStreamExtractor<PersonRecord>(source);
+
+        var results = await extractor.ExtractAsync().ToListAsync();
+
+        Assert.Equal
+        (
+            new[] { "Alice", "Bob" },
+            results.Select(r => r.FirstName).ToArray()
+        );
+    }
+
+
+
+    [Fact]
+    public async Task SingleStreamExtractor_when_the_document_holds_exactly_MaximumItemCount_records_does_not_log_reaching_the_maximum()
+    {
+        // The maximum stops the run only when another record follows. The comment after the last
+        // record is a non-element node, which must be stepped over rather than tested against
+        // the maximum.
+        const string xml =
+            "<ArrayOfPersonRecord>" +
+            "<PersonRecord><FirstName>Alice</FirstName><LastName>Smith</LastName><Age>30</Age></PersonRecord>" +
+            "<PersonRecord><FirstName>Bob</FirstName><LastName>Jones</LastName><Age>25</Age></PersonRecord>" +
+            "<!-- end of records -->" +
+            "</ArrayOfPersonRecord>";
+        using var source = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+        var logger = new CapturingLogger<XmlSingleStreamExtractor<PersonRecord>>();
+
+        var extractor = new XmlSingleStreamExtractor<PersonRecord>
+        (
+            source,
+            new XmlSingleStreamExtractorOptions { MaximumItemCount = 2 },
+            logger
+        );
+
+        await DrainAsync(extractor);
+
+        Assert.Equal(2, extractor.CurrentItemCount);
+        Assert.DoesNotContain(logger.Messages, m => m.Contains("Reached MaximumItemCount", StringComparison.Ordinal));
+    }
+
+
     // ── SingleStream extractor: a child that deserializes to null is skipped ──
 
     [Fact]
