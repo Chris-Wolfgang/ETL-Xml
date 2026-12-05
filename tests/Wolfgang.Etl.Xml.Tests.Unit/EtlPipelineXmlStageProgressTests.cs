@@ -164,6 +164,69 @@ public sealed class EtlPipelineXmlStageProgressTests
 
 
 
+    [Fact]
+    public void Source_progress_overloads_when_several_arguments_are_null_report_the_first_in_parameter_order()
+    {
+        var pipeline = EtlPipeline.Create();
+        Stream stream = null!;
+        IEnumerable<Stream> streams = null!;
+        IProgress<XmlReport> noProgress = null!;
+
+        // Each guard runs before the next one: removing a guard lets a later argument's guard (or a
+        // downstream check) report its own parameter name instead.
+        Assert.Equal
+        (
+            "stream",
+            Assert.Throws<ArgumentNullException>(() => pipeline.XmlSingleStreamExtractor<PersonRecord>(stream, noProgress)).ParamName
+        );
+        Assert.Equal
+        (
+            "streams",
+            Assert.Throws<ArgumentNullException>(() => pipeline.XmlMultiStreamExtractor<PersonRecord>(streams, noProgress)).ParamName
+        );
+    }
+
+
+
+    [Fact]
+    public void Sink_progress_overloads_when_several_arguments_are_null_report_the_first_in_parameter_order()
+    {
+        var pipeline = EtlPipeline.Create().From(People.ToAsyncEnumerable());
+        IEtlPipeline<PersonRecord> noPipeline = null!;
+        string path = null!;
+        Stream stream = null!;
+        Func<PersonRecord, Stream> factory = null!;
+        IProgress<XmlReport> noProgress = null!;
+
+        Assert.Equal
+        (
+            "pipeline",
+            Assert.Throws<ArgumentNullException>(() => noPipeline.XmlSingleStreamLoader(path, noProgress)).ParamName
+        );
+        Assert.Equal
+        (
+            "pipeline",
+            Assert.Throws<ArgumentNullException>(() => noPipeline.XmlSingleStreamLoader(stream, noProgress)).ParamName
+        );
+        Assert.Equal
+        (
+            "pipeline",
+            Assert.Throws<ArgumentNullException>(() => noPipeline.XmlMultiStreamLoader(factory, noProgress)).ParamName
+        );
+        Assert.Equal
+        (
+            "stream",
+            Assert.Throws<ArgumentNullException>(() => pipeline.XmlSingleStreamLoader(stream, noProgress)).ParamName
+        );
+        Assert.Equal
+        (
+            "streamFactory",
+            Assert.Throws<ArgumentNullException>(() => pipeline.XmlMultiStreamLoader(factory, noProgress)).ParamName
+        );
+    }
+
+
+
     private static async Task<MemoryStream> CreateSingleStreamXmlAsync()
     {
         var stream = new MemoryStream();
