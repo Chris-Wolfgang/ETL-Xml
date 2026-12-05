@@ -336,6 +336,7 @@ Class-named factories over the fluent `EtlPipeline` chain, so XML sources and si
 - **`XmlMultiStreamExtractor<T>(streams)`** — seeds a pipeline from a sequence of single-document XML streams (one record each).
 - **`XmlSingleStreamLoader<T>(path, options?)` / `(stream, options?)`** — terminates a pipeline into a single-root XML document. The path overload owns and closes the file stream.
 - **`XmlMultiStreamLoader<T>(streamFactory)`** — terminates a pipeline, writing one XML document per record to a per-record stream.
+- **Progress overloads** — `XmlSingleStreamExtractor<T>(path, progress)` / `(stream, progress)`, `XmlMultiStreamExtractor<T>(streams, progress)`, `XmlSingleStreamLoader<T>(path, progress)` / `(stream, progress)` and `XmlMultiStreamLoader<T>(streamFactory, progress)` take an `IProgress<XmlReport>` that receives that stage's own typed reports.
 
 ### Constructor overloads
 
@@ -442,7 +443,7 @@ This library targets:
 
 - **.NET Framework:** 4.6.2, 4.8.1
 - **.NET Standard:** 2.0
-- **.NET:** 5.0, 6.0, 7.0, 8.0, 10.0
+- **.NET:** 5.0, 6.0, 7.0, 8.0, 10.0, 11.0
 
 See the [NuGet package page](https://www.nuget.org/packages/Wolfgang.Etl.Xml/) for the authoritative per-TFM compatibility matrix.
 
