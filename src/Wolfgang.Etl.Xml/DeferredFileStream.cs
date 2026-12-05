@@ -45,6 +45,7 @@ internal sealed class DeferredFileStream : Stream
 
         if (_inner is null)
         {
+            // Stryker disable once Boolean : useAsync only picks the private inner FileStream's I/O mode; callers see the same reads and writes either way.
             _inner = _forWrite
                 ? new FileStream(_path, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true)
                 : new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
@@ -148,6 +149,7 @@ internal sealed class DeferredFileStream : Stream
             _inner?.Dispose();
         }
 
+        // Stryker disable once Statement : Stream.Dispose(bool) in the base class does nothing.
         base.Dispose(disposing);
     }
 }

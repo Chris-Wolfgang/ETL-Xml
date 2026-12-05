@@ -494,6 +494,7 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
                 await writer.FlushAsync().ConfigureAwait(false);
             }
 
+            // Stryker disable once Boolean : the end tags are already written and flushed; with completed = false the stream is closed directly instead of through the writer, which has nothing left to write.
             completed = true;
         }
         finally
@@ -575,6 +576,7 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
         settings.Async = true;
 
         var writer = XmlWriter.Create(_stream, settings);
+        // Stryker disable once Boolean : ready is read only when a prolog write throws, and no caller input can make WriteStartDocumentAsync or WriteStartElementAsync throw (the root name is validated in the constructor).
         var ready = false;
         try
         {
@@ -615,6 +617,7 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
         if (type.IsGenericType)
         {
             var tick = name.IndexOf('`');
+            // Stryker disable once Equality : a generic type's Name always has at least one character before the backtick, so tick is never 0.
             if (tick >= 0)
             {
                 name = name.Substring(0, tick);

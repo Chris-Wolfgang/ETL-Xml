@@ -118,6 +118,7 @@ internal static class XmlMetrics
 
         public void Dispose()
         {
+            // Stryker disable once Statement,Block : Enabled is false only when no listener is attached, and Record on such an instrument is a no-op.
             if (!OperationDuration.Enabled)
             {
                 return;

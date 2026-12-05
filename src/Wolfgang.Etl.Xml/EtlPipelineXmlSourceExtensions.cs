@@ -75,6 +75,7 @@ public static class EtlPipelineXmlSourceExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : without this guard the XmlSingleStreamExtractor constructor throws the same ArgumentNullException("stream").
         if (stream is null)
         {
             throw new ArgumentNullException(nameof(stream));
@@ -116,6 +117,7 @@ public static class EtlPipelineXmlSourceExtensions
             throw new ArgumentNullException(nameof(path));
         }
 
+        // Stryker disable once Statement,Block : without this guard Abstractions' From(extractor, progress) throws the same ArgumentNullException("progress"); the DeferredFileStream built first opens no file.
         if (progress is null)
         {
             throw new ArgumentNullException(nameof(progress));
@@ -157,6 +159,7 @@ public static class EtlPipelineXmlSourceExtensions
             throw new ArgumentNullException(nameof(stream));
         }
 
+        // Stryker disable once Statement,Block : without this guard Abstractions' From(extractor, progress) throws the same ArgumentNullException("progress") before anything runs.
         if (progress is null)
         {
             throw new ArgumentNullException(nameof(progress));
@@ -190,6 +193,7 @@ public static class EtlPipelineXmlSourceExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : without this guard the XmlMultiStreamExtractor constructor throws the same ArgumentNullException("streams").
         if (streams is null)
         {
             throw new ArgumentNullException(nameof(streams));
@@ -232,6 +236,7 @@ public static class EtlPipelineXmlSourceExtensions
             throw new ArgumentNullException(nameof(streams));
         }
 
+        // Stryker disable once Statement,Block : without this guard Abstractions' From(extractor, progress) throws the same ArgumentNullException("progress") before anything runs.
         if (progress is null)
         {
             throw new ArgumentNullException(nameof(progress));
