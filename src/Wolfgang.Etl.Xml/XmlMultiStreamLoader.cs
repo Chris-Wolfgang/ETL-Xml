@@ -29,7 +29,9 @@ namespace Wolfgang.Etl.Xml;
 /// An exception thrown by the factory, like a serialization failure, goes through the stage's
 /// <c>ErrorPolicy</c>, so a skip or dead-letter policy carries on past a destination that cannot be opened.
 /// A factory that returns <see langword="null"/> still throws <see cref="InvalidOperationException"/>, and an
-/// <see cref="OperationCanceledException"/> always propagates.
+/// <see cref="OperationCanceledException"/> always propagates. A record that fails to serialize has already
+/// had its destination opened; that destination is left holding the partial output with its elements unclosed,
+/// so it does not parse as a well-formed document.
 /// </para>
 /// <para>
 /// Each document is written by <see cref="XmlSerializer"/> with its default namespaces, so the
@@ -521,12 +523,52 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
     // One path whether or not settings were supplied (#571): the writer is always built from a clone of the
     // caller's settings, or from the library default (UTF-8 with a BOM, Indent = true), matching the
     // single-stream loader.
+    //
+    // A record that fails part-way must NOT dispose the writer (#647): XmlWriter.Dispose auto-closes
+    // every open element, which would leave a complete, well-formed document that is missing the
+    // members after the failure point and reads back as a valid record. Instead the buffered bytes
+    // are flushed and the caller closes the stream, so the open elements stay unclosed and the
+    // truncation is visible to any consumer that parses the destination (the same rule as #570 for
+    // the single-stream loader).
     private void SerializeToStream(Stream stream, TRecord item)
     {
         var settings = _writerSettings?.Clone() ?? new XmlWriterSettings { Indent = true };
         settings.CloseOutput = false;
-        using var writer = XmlWriter.Create(stream, settings);
-        XmlSerialization.Serialize(Serializer, writer, item);
+        var writer = XmlWriter.Create(stream, settings);
+        var completed = false;
+        try
+        {
+            XmlSerialization.Serialize(Serializer, writer, item);
+            completed = true;
+        }
+        finally
+        {
+            if (completed)
+            {
+                writer.Dispose();
+            }
+            else
+            {
+                FlushAbandonedWriter(writer);
+            }
+        }
+    }
+
+
+
+    // Best effort: the record already failed, so a flush error must not replace the original exception.
+    private void FlushAbandonedWriter(XmlWriter writer)
+    {
+        try
+        {
+            writer.Flush();
+        }
+#pragma warning disable CA1031 // the original failure is the one to surface
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            XmlLogMessages.AbandonedWriterFlushFailed(_logger, ex);
+        }
     }
 
 
