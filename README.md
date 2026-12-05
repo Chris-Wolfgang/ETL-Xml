@@ -266,6 +266,12 @@ The dead-letter policies are also overloaded for a
 `ErrorPolicyDeadLetterAsync` example in
 [`examples/Wolfgang.Etl.Xml.Examples`](examples/Wolfgang.Etl.Xml.Examples/Program.cs).
 
+On `XmlMultiStreamLoader<T>` the policy also sees an exception thrown by the stream
+factory (for example a file name built from a record field that the file system
+rejects), so one destination that cannot be opened does not stop the run. A factory
+that returns `null` is a broken contract and still throws `InvalidOperationException`,
+and an `OperationCanceledException` always propagates.
+
 > **Single-stream classes keep fail-fast semantics.** `XmlSingleStreamExtractor<T>`
 > and `XmlSingleStreamLoader<T>` read/write one shared streaming document, which
 > cannot resume mid-record after a partial failure, so a bad record aborts the

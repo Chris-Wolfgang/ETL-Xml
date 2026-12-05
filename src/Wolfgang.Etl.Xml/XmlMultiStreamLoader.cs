@@ -26,6 +26,12 @@ namespace Wolfgang.Etl.Xml;
 /// The factory receives the item being written, allowing stream creation based on item properties
 /// (e.g., generating file names from record fields).
 /// <para>
+/// An exception thrown by the factory, like a serialization failure, goes through the stage's
+/// <c>ErrorPolicy</c>, so a skip or dead-letter policy carries on past a destination that cannot be opened.
+/// A factory that returns <see langword="null"/> still throws <see cref="InvalidOperationException"/>, and an
+/// <see cref="OperationCanceledException"/> always propagates.
+/// </para>
+/// <para>
 /// Each document is written by <see cref="XmlSerializer"/> with its default namespaces, so the
 /// element carries the <c>xmlns:xsi</c> and <c>xmlns:xsd</c> declarations. This differs from
 /// <see cref="XmlSingleStreamLoader{TRecord}"/>, which writes its records without them inside a
@@ -428,16 +434,29 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
 
 
 
-    // Writes one item to a factory-supplied stream (disposing it), routing a serialization failure
-    // through the configurable ErrorPolicy. Returns true when the item was loaded, false when the
-    // policy skipped a failed item — each item writes an independent document, so Skip genuinely
-    // skips and continues; re-throws the original exception when the policy aborts.
+    // Writes one item to a factory-supplied stream (disposing it), routing a stream-factory or
+    // serialization failure through the configurable ErrorPolicy. Returns true when the item was
+    // loaded, false when the policy skipped a failed item — each item writes an independent
+    // document, so Skip genuinely skips and continues; re-throws the original exception when the
+    // policy aborts. A factory that returns null is a broken contract, not a per-item failure, so
+    // it still throws InvalidOperationException whatever the policy.
     private async Task<bool> SerializeItemOrHandleErrorAsync(TRecord item, int oneBasedItemNumber, int streamIndex, CancellationToken token)
     {
         // Stryker disable once Statement : the only caller checks the same token at the top of the loop iteration, with no await in between.
         token.ThrowIfCancellationRequested();
 
-        var stream = _streamFactory(item);
+        Stream? stream;
+        try
+        {
+            stream = _streamFactory(item);
+        }
+#pragma warning disable CA1031 // catch general exception to route it through the error policy
+        catch (Exception ex) when (ex is not OperationCanceledException)
+#pragma warning restore CA1031
+        {
+            return SkipFailedItemOrRethrow(oneBasedItemNumber, ex);
+        }
+
         if (stream is null)
         {
             XmlLogMessages.StreamFactoryReturnedNull(_logger, oneBasedItemNumber, null);
@@ -479,12 +498,20 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
             return true;
         }
 
+        return SkipFailedItemOrRethrow(oneBasedItemNumber, error);
+    }
+
+
+
+    // Asks the ErrorPolicy what to do with a failed item: re-throws the original exception when it
+    // aborts, otherwise records the skipped / dead-lettered item and returns false.
+    private bool SkipFailedItemOrRethrow(int oneBasedItemNumber, Exception error)
+    {
         if (HandleItemError(new ItemErrorContext(oneBasedItemNumber, error)) == ItemErrorAction.Abort)
         {
             ExceptionDispatchInfo.Capture(error).Throw();
         }
 
-        // The policy skipped / dead-lettered a failed item.
         XmlMetrics.RecordErrored(MetricTags);
         return false;
     }
