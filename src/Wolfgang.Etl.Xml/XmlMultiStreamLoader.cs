@@ -535,23 +535,18 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
         var settings = _writerSettings?.Clone() ?? new XmlWriterSettings { Indent = true };
         settings.CloseOutput = false;
         var writer = XmlWriter.Create(stream, settings);
-        var completed = false;
         try
         {
             XmlSerialization.Serialize(Serializer, writer, item);
-            completed = true;
         }
-        finally
+        catch
         {
-            if (completed)
-            {
-                writer.Dispose();
-            }
-            else
-            {
-                FlushAbandonedWriter(writer);
-            }
+            FlushAbandonedWriter(writer);
+            throw;
         }
+
+        // Stryker disable once Statement : XmlSerializer writes the record's end tags and flushes the writer itself, and CloseOutput is false, so Dispose has nothing a caller can see left to do.
+        writer.Dispose();
     }
 
 
