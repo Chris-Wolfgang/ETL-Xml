@@ -16,7 +16,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" Condition="!$(TargetFramework.StartsWith('net5.')) AND !$(TargetFramework.StartsWith('net6.')) AND !$(TargetFramework.StartsWith('net7.')) AND !$(TargetFramework.StartsWith('netcoreapp'))" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" Condition="!$(TargetFramework.StartsWith('net5.')) AND !$(TargetFramework.StartsWith('net6.')) AND !$(TargetFramework.StartsWith('net7.')) AND !$(TargetFramework.StartsWith('netcoreapp'))" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" Condition="$(TargetFramework.StartsWith('net5.')) OR $(TargetFramework.StartsWith('net6.')) OR $(TargetFramework.StartsWith('net7.')) OR $(TargetFramework.StartsWith('netcoreapp'))" />
     <PackageReference Include="System.Linq.Async" Version="7.0.1" />
     <PackageReference Include="Wolfgang.Etl.ErrorPolicies" Version="0.28.0" />
@@ -59,7 +59,9 @@
 
   <!-- CsCheck property/fuzz testing (XmlFuzzTests, #120), net8.0+ only (CsCheck
        targets net8.0). fuzz.yaml scales the case count via the CsCheck_Time /
-       CsCheck_Iter environment variables CsCheck reads at runtime. -->
+       CsCheck_Iter environment variables CsCheck reads at runtime.
+       Stays on 4.x: CsCheck 5.x supports net10.0+ only (NU1202 on net8.0 / net9.0, checked
+       with 5.0.2 on 2026-12-05, #653). -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0' OR '$(TargetFramework)' == 'net9.0' OR '$(TargetFramework)' == 'net10.0' OR '$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="CsCheck" Version="4.7.0" />
   </ItemGroup>
