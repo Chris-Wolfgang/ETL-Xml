@@ -15,7 +15,7 @@ This library implements the Extract-Transform-Load (ETL) pattern for XML data. I
 
 - **Streaming deserialization** — Uses `XmlReader` for memory-efficient forward-only parsing of large XML files.
 - **Progress reporting** — Built-in `IProgress<XmlReport>` support with configurable reporting intervals.
-- **Skip and maximum** — `SkipItemCount` and `MaximumItemCount` properties for paging through large XML sources.
+- **Skip and maximum** — `SkipItemCount` and `MaximumItemCount` options for paging through large XML sources.
 - **Custom XML settings** — Accepts `XmlReaderSettings` and `XmlWriterSettings` for full control over XML behavior.
 - **Structured logging** — High-performance `LoggerMessage`-based logging with categorized event IDs.
 - **`EtlPipeline` factories** — Fluent source and sink extension methods (`XmlSingleStreamExtractor<T>`, `XmlSingleStreamLoader<T>` and the multi-stream pair) that plug straight into an `EtlPipeline` chain.
