@@ -382,10 +382,12 @@ dotnet_diagnostic.RS0037.severity = warning  # PublicApiAnalyzers: public API en
 [src/Wolfgang.Etl.Xml/Properties/{DynamicallyAccessedMemberTypes,DynamicallyAccessedMembersAttribute,IsExternalInit,RequiresDynamicCodeAttribute,RequiresUnreferencedCodeAttribute,UnconditionalSuppressMessageAttribute}.cs]
 resharper_check_namespace_highlighting = none
 
-# The polyfill must mirror the BCL attribute's public shape, including MemberTypes' getter,
-# which only trim tooling reads; the [SuppressMessage] on the class is not honoured reliably
-# either (alert 855).
-[src/Wolfgang.Etl.Xml/Properties/DynamicallyAccessedMembersAttribute.cs]
+# The polyfills must mirror the BCL attributes' public shape, including getters only the
+# compiler or trim tooling reads (MemberTypes; Category, CheckId, Justification); the
+# [SuppressMessage] on each class is not honoured reliably either (alert 855; alerts 872-874
+# on UnconditionalSuppressMessageAttribute.cs opened on PR refs #644 and #656 without the file
+# changing).
+[src/Wolfgang.Etl.Xml/Properties/{DynamicallyAccessedMembersAttribute,UnconditionalSuppressMessageAttribute}.cs]
 resharper_unused_auto_property_accessor_global_highlighting = none
 
 # Test projects - relaxed naming, no doc requirements
