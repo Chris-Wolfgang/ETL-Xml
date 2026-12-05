@@ -77,6 +77,7 @@ public static class EtlPipelineXmlSinkExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : without this guard the XmlSingleStreamLoader constructor throws the same ArgumentNullException("stream").
         if (stream is null)
         {
             throw new ArgumentNullException(nameof(stream));
@@ -159,6 +160,7 @@ public static class EtlPipelineXmlSinkExtensions
             throw new ArgumentNullException(nameof(stream));
         }
 
+        // Stryker disable once Statement,Block : without this guard Abstractions' To(loader, progress) throws the same ArgumentNullException("progress") before anything runs.
         if (progress is null)
         {
             throw new ArgumentNullException(nameof(progress));
@@ -195,6 +197,7 @@ public static class EtlPipelineXmlSinkExtensions
             throw new ArgumentNullException(nameof(pipeline));
         }
 
+        // Stryker disable once Statement,Block : without this guard the XmlMultiStreamLoader constructor throws the same ArgumentNullException("streamFactory").
         if (streamFactory is null)
         {
             throw new ArgumentNullException(nameof(streamFactory));
@@ -239,6 +242,7 @@ public static class EtlPipelineXmlSinkExtensions
             throw new ArgumentNullException(nameof(streamFactory));
         }
 
+        // Stryker disable once Statement,Block : without this guard Abstractions' To(loader, progress) throws the same ArgumentNullException("progress") before anything runs.
         if (progress is null)
         {
             throw new ArgumentNullException(nameof(progress));
@@ -273,6 +277,7 @@ public static class EtlPipelineXmlSinkExtensions
         {
             // Nothing owns the stream until DisposingOwned returns, so a constructor that rejects
             // the options (e.g. an invalid RootElementName) must not leak the open file handle.
+            // Stryker disable once Statement : a DeferredFileStream opens no file before its first write, so here there is no handle to release.
             stream.Dispose();
             throw;
         }

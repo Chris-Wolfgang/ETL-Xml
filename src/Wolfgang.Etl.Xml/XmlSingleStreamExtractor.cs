@@ -289,7 +289,7 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
         using var reader = XmlReader.Create(_stream, CreateReaderSettings());
 
         await AdvancePastRootElementAsync(reader).ConfigureAwait(false);
-
+        // Stryker disable once Boolean : the reader starts on the root element, which the loop skips (depth 0, not an end tag) before reading on, so starting without a read only adds that one skipped pass.
         var needsRead = true;
         while (!needsRead || await reader.ReadAsync().ConfigureAwait(false))
         {
@@ -371,6 +371,7 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
     {
         while (await reader.ReadAsync().ConfigureAwait(false))
         {
+            // Stryker disable once Logical : stopping on an earlier depth-0 prolog node only leaves the rest of the prolog and the root start tag for the record loop, which skips them.
             if (reader.NodeType == XmlNodeType.Element && reader.Depth == 0)
             {
                 break;
@@ -409,6 +410,7 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
 
 
     // The root element's closing tag; nothing further in the document can be a record.
+    // Stryker disable once Logical : the loop never stands on a depth-1 end tag (the serializer consumes every record element whole), so || only adds depth-0 nodes, and none comes before the root end tag.
     private static bool IsDocumentEnd(XmlReader reader) =>
         reader.NodeType == XmlNodeType.EndElement && reader.Depth == 0;
 
@@ -421,8 +423,10 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
     // untouched) and "the element deserialized to null" (reader advanced).
     private TRecord? TryDeserializeChildElement(XmlReader reader, out bool consumedElement)
     {
+        // Stryker disable once Block : unreachable: the only caller calls this after IsChildElement returned true.
         if (!IsChildElement(reader))
         {
+            // Stryker disable once Boolean : unreachable: the only caller calls this after IsChildElement returned true.
             consumedElement = false;
             return default;
         }
