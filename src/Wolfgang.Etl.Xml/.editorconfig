@@ -9,13 +9,13 @@
 
 # S1133 ("remove this deprecated code someday") — every [Obsolete] member in
 # this project is a deliberate deprecation marker for the dated removal wave
-# (#311, not before 2026-12-15). The rule is wrong for the whole project
+# (#311, not before 2027-01-15). The rule is wrong for the whole project
 # until then.
 dotnet_diagnostic.S1133.severity = none
 
 # S3427 ("signature overlaps … default parameter value can't be used") —
 # the single-argument constructors that make every optional-logger overload
-# overlap are exactly what #253 / #281 retires in the same 2026-12-15 wave;
-# dropping the defaults now only to restore them then is churn. Remove this
-# entry together with those constructors.
+# overlap are what #253 / #281 decide on in the same 2027-01-15 wave
+# (milestone "2027-01-15 removals"); dropping the defaults before that decision
+# is churn. Revisit this entry when #253 / #281 settle those constructors.
 dotnet_diagnostic.S3427.severity = none
