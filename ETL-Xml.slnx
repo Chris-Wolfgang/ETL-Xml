@@ -30,7 +30,7 @@
   </Folder>
   <Folder Name="/.root/.github/workflows/">
     <File Path=".github/workflows/actions-audit.yaml" />
-    <File Path=".github/workflows/aot.yaml" />
+    <File Path=".github/workflows/aot-smoke.yaml" />
     <File Path=".github/workflows/benchmarks.yaml" />
     <File Path=".github/workflows/build-all-versions.yaml" />
     <File Path=".github/workflows/codeql.yaml" />
