@@ -224,8 +224,8 @@ public sealed class XmlMultiStreamErrorPolicyTests
         }
 
         var loader = skip
-            ? new XmlMultiStreamLoader<ConditionalRecord>(new Func<ConditionalRecord, Stream>(Factory)) { ErrorPolicy = ItemErrorPolicy.Skip }
-            : new XmlMultiStreamLoader<ConditionalRecord>(new Func<ConditionalRecord, Stream>(Factory));
+            ? new XmlMultiStreamLoader<ConditionalRecord>(Factory) { ErrorPolicy = ItemErrorPolicy.Skip }
+            : new XmlMultiStreamLoader<ConditionalRecord>(Factory);
 
         var items = new[] { new ConditionalRecord { Explode = true } }.ToAsyncEnumerable();
         if (skip)
@@ -251,12 +251,12 @@ public sealed class XmlMultiStreamErrorPolicyTests
         var destinations = new List<MemoryStream>();
         var loader = new XmlMultiStreamLoader<ConditionalRecord>
         (
-            new Func<ConditionalRecord, Stream>(_ =>
+            _ =>
             {
                 var stream = new MemoryStream();
                 destinations.Add(stream);
                 return stream;
-            })
+            }
         );
 
         await loader.LoadAsync(new[] { new ConditionalRecord { Explode = false } }.ToAsyncEnumerable());
@@ -288,5 +288,5 @@ public sealed class XmlMultiStreamErrorPolicyTests
 
 
     private static Stream BadStream() =>
-        new MemoryStream(System.Text.Encoding.UTF8.GetBytes("<NotAPersonRecord><garbage/></NotAPersonRecord>"));
+        new MemoryStream(Encoding.UTF8.GetBytes("<NotAPersonRecord><garbage/></NotAPersonRecord>"));
 }
