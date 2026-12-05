@@ -337,6 +337,7 @@ public sealed class XmlMultiStreamExtractor<[DynamicallyAccessedMembers(XmlSeria
     private TRecord? DeserializeFromStream(Stream stream)
     {
         var settings = _readerSettings?.Clone() ?? CreateDefaultReaderSettings();
+        // Stryker disable once Boolean : the caller disposes the stream in its finally block right after this returns, so closing it here only closes it earlier.
         settings.CloseInput = false;
         using var reader = XmlReader.Create(stream, settings);
         return (TRecord?)XmlSerialization.Deserialize(Serializer, reader);

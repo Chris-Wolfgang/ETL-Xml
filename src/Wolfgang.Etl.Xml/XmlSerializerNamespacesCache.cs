@@ -19,6 +19,7 @@ internal static class XmlSerializerNamespacesCache
     /// A namespace set containing a single empty prefix/namespace pair, which suppresses the
     /// default namespace declarations the serializer would otherwise emit.
     /// </summary>
+    // Stryker disable once String : any prefix mapped to the empty namespace emits no declaration; the cache only has to be non-empty to stop the xsi/xsd declarations.
     internal static readonly XmlSerializerNamespaces Empty =
         new(new[] { new XmlQualifiedName(name: "", ns: "") });
 }

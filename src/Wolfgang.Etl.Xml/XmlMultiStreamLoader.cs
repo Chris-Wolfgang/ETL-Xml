@@ -434,6 +434,7 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
     // skips and continues; re-throws the original exception when the policy aborts.
     private async Task<bool> SerializeItemOrHandleErrorAsync(TRecord item, int oneBasedItemNumber, int streamIndex, CancellationToken token)
     {
+        // Stryker disable once Statement : the only caller checks the same token at the top of the loop iteration, with no await in between.
         token.ThrowIfCancellationRequested();
 
         var stream = _streamFactory(item);
