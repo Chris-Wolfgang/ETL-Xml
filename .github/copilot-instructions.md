@@ -21,7 +21,7 @@ records, the `XmlReport` progress type, and the `EtlPipeline` source/sink extens
 | `tests/Wolfgang.Etl.Xml.Tests.Unit/` | Unit tests, including the TestKit.Xunit contract tests (full TFM matrix) |
 | `tests/Wolfgang.Etl.Xml.Tests.DocExamples/` | Compiles every `<example>` in the XML docs (net10.0) |
 | `tests/Wolfgang.Etl.Xml.Tests.SourceLink/` | Checks the PDB's SourceLink map against GitHub (net10.0; needs the commit pushed) |
-| `tests/Wolfgang.Etl.Xml.AotSmoke/` | Native-AOT publish-and-run smoke app (not a test project; `aot.yaml` runs it) |
+| `tests/Wolfgang.Etl.Xml.AotSmoke/` | Native-AOT publish-and-run smoke app (not a test project; `aot-smoke.yaml` runs it) |
 | `benchmarks/`, `examples/`, `samples/`, `tools/` | BenchmarkDotNet suite, runnable examples, shadow workloads, GC profiling workload |
 | `docs/` | ADRs (`docs/adr/`), migration guides and CI/release notes; the docfx site lives in `docfx_project/` |
 | `changelog/unreleased/` | Changelog fragments (see its `README.md`); `CHANGELOG.md` is assembled from them at release |
@@ -64,7 +64,7 @@ before opening a PR.
 
 `pr.yaml` (build, tests, coverage, InspectCode), `protected-files.yaml` (protected-file guard),
 `release.yaml` (pack, validate and publish through NuGet Trusted Publishing), `docfx.yaml` (docs
-site), plus scheduled or targeted checks: `codeql`, `semgrep`, `scorecard`, `actions-audit`, `aot`,
+site), plus scheduled or targeted checks: `codeql`, `semgrep`, `scorecard`, `actions-audit`, `aot-smoke`,
 `fuzz`, `stryker`, `sbom`, `license-audit`, `sourcelink`, `reproducible-build`,
 `cross-platform-differential`, `build-all-versions`, `benchmarks`, `pr-benchmarks`, `shadow` and
 `security-alerts`.
