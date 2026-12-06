@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796524080169,
+  "lastUpdate": 1796528378262,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "BenchmarkDotNet": [
@@ -5700,6 +5700,120 @@ window.BENCHMARK_DATA = {
             "value": 747005.322265625,
             "unit": "ns",
             "range": "± 2679.9477884466137"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "cc7c5868df60f2ebfaf527c5d365d8116011ff42",
+          "message": "test: raise the Stryker floor to 95 now the score is 100 % (#663)\n\n* test: raise the Stryker floor to 95 now the score is 100 % (#654)\n\nThe break floor (65) and its comment still described the August 2026\nscore of 70.83 %. CI scored 100.00 % on PR #645 and a local run at the\ntop of this stack also scores 100.00 %. Set break/low 95, high 100, and\nrewrite the comment with the new observation.\n\nCloses #654\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* style: clear the InspectCode alerts the stack added (#655, #647)\n\n- DeferredFileStream.DisposeAsync: drop GC.SuppressFinalize; Stream has\n  no finalizer (GCSuppressFinalizeForTypeWithoutDestructor, alert 881,\n  from #660).\n- XmlMultiStreamErrorPolicyTests: drop the redundant explicit delegate\n  creations and the System.Text qualifier made redundant by the new\n  using (alerts 882-885, from #662).\n\nRefs #655\nRefs #647\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T22:33:02-05:00",
+          "tree_id": "3b5410b590c56837f0111796932922ea1eb71dd9",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/cc7c5868df60f2ebfaf527c5d365d8116011ff42"
+        },
+        "date": 1796528375841,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 32481.038950602215,
+            "unit": "ns",
+            "range": "± 307.197234375509"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 330230.3352864583,
+            "unit": "ns",
+            "range": "± 3591.647089017953"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 3266459.0442708335,
+            "unit": "ns",
+            "range": "± 15995.151264315793"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 14102.325434366861,
+            "unit": "ns",
+            "range": "± 43.159877822210056"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 140310.1375325521,
+            "unit": "ns",
+            "range": "± 2003.0551696404198"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 1363741.1588541667,
+            "unit": "ns",
+            "range": "± 25507.91715955378"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 18577.90712483724,
+            "unit": "ns",
+            "range": "± 202.47781090351694"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 150883.87996419272,
+            "unit": "ns",
+            "range": "± 538.8956785476535"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 1484242.4127604167,
+            "unit": "ns",
+            "range": "± 3929.9450531980797"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 9707.895228068033,
+            "unit": "ns",
+            "range": "± 84.93089375741889"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 10)",
+            "value": 8156.941360473633,
+            "unit": "ns",
+            "range": "± 21.48966135957876"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 73468.50130208333,
+            "unit": "ns",
+            "range": "± 419.82919557769065"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 100)",
+            "value": 60293.985595703125,
+            "unit": "ns",
+            "range": "± 149.29691006021523"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 901227.3369140625,
+            "unit": "ns",
+            "range": "± 372.5010043021879"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 1000)",
+            "value": 757730.9775390625,
+            "unit": "ns",
+            "range": "± 2626.7129190504693"
           }
         ]
       }
