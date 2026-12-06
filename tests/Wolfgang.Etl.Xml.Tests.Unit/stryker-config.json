@@ -1,5 +1,5 @@
 {
-  "_comment": "Mutation-testing quality gate (#127). 'break' fails the run below this score and is the release-gate floor enforced by the weekly stryker.yaml run. Observed 70.83% on 0.6.0 (net10.0, Standard level, 2026-08-10) after the diagnostics/metrics assertion pass; the floor is set a few points below that so CI-vs-local timeout-mutant variance cannot flake the gate, and is intended to be ratcheted up as further survivors are addressed. Many remaining survivors are equivalent mutants (XmlWriter.Dispose already flushes/closes; the reader's defensive guards recover from mutated positioning logic), so the practical ceiling is well below 100%. Run: `dotnet stryker`.",
+  "_comment": "Mutation-testing quality gate (#127). 'break' fails the run below this score and is the release-gate floor enforced by the weekly stryker.yaml run. Observed 100.00% on CI (PR #645 head 5bb7799, net10.0, Standard level, Stryker 5.2.0, 2026-12-05: 400 killed, 0 survived) and locally at the top of the #654 stack (405 killed, 0 survived, 3 timeout) after the #400 survivor work killed every reachable mutant and marked the unobservable ones with `// Stryker disable once` comments. The floor sits 5 points under that so CI-vs-local timeout-mutant variance cannot flake the gate (#654); a new survivor needs a killing test or a disable comment with a reason, not a lower floor. Run: `dotnet stryker`.",
   "stryker-config": {
     "project": "Wolfgang.Etl.Xml.csproj",
     "target-framework": "net10.0",
@@ -10,9 +10,9 @@
       "progress"
     ],
     "thresholds": {
-      "high": 85,
-      "low": 70,
-      "break": 65
+      "high": 100,
+      "low": 95,
+      "break": 95
     },
     "mutation-level": "Standard",
     "ignore-methods": [
