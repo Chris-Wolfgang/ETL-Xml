@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795932648409,
+  "lastUpdate": 1796537459499,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "Stryker mutation score": [
@@ -352,6 +352,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Etl.Xml.Tests.Unit)",
             "value": 88.79,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "cc7c5868df60f2ebfaf527c5d365d8116011ff42",
+          "message": "test: raise the Stryker floor to 95 now the score is 100 % (#663)\n\n* test: raise the Stryker floor to 95 now the score is 100 % (#654)\n\nThe break floor (65) and its comment still described the August 2026\nscore of 70.83 %. CI scored 100.00 % on PR #645 and a local run at the\ntop of this stack also scores 100.00 %. Set break/low 95, high 100, and\nrewrite the comment with the new observation.\n\nCloses #654\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* style: clear the InspectCode alerts the stack added (#655, #647)\n\n- DeferredFileStream.DisposeAsync: drop GC.SuppressFinalize; Stream has\n  no finalizer (GCSuppressFinalizeForTypeWithoutDestructor, alert 881,\n  from #660).\n- XmlMultiStreamErrorPolicyTests: drop the redundant explicit delegate\n  creations and the System.Text qualifier made redundant by the new\n  using (alerts 882-885, from #662).\n\nRefs #655\nRefs #647\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T03:33:02Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/cc7c5868df60f2ebfaf527c5d365d8116011ff42"
+        },
+        "date": 1796537453883,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Xml.Tests.Unit)",
+            "value": 100,
             "unit": "%"
           }
         ]
