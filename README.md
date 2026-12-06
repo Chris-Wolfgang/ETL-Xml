@@ -272,6 +272,12 @@ rejects), so one destination that cannot be opened does not stop the run. A fact
 that returns `null` is a broken contract and still throws `InvalidOperationException`,
 and an `OperationCanceledException` always propagates.
 
+A record that fails to serialize has already had its destination opened by the
+factory. The loader leaves that destination holding the partial output with its
+elements unclosed, so it does not parse as XML and cannot be mistaken for a
+successfully written record; delete or quarantine it if a file-per-record factory
+created it.
+
 > **Single-stream classes keep fail-fast semantics.** `XmlSingleStreamExtractor<T>`
 > and `XmlSingleStreamLoader<T>` read/write one shared streaming document, which
 > cannot resume mid-record after a partial failure, so a bad record aborts the

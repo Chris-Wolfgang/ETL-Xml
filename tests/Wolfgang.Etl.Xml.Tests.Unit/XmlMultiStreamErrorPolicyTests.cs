@@ -2,7 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
+using System.Xml;
+using System.Xml.Linq;
 using Wolfgang.Etl.Abstractions;
 using Wolfgang.Etl.ErrorPolicies;
 using Wolfgang.Etl.Xml.Tests.Unit.TestModels;
@@ -204,6 +207,62 @@ public sealed class XmlMultiStreamErrorPolicyTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await loader.LoadAsync(People("Alice").ToAsyncEnumerable()));
+    }
+
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Loader_when_a_record_fails_part_way_leaves_its_destination_visibly_truncated(bool skip)
+    {
+        var destinations = new List<MemoryStream>();
+        Stream Factory(ConditionalRecord _)
+        {
+            var stream = new MemoryStream();
+            destinations.Add(stream);
+            return stream;
+        }
+
+        var loader = skip
+            ? new XmlMultiStreamLoader<ConditionalRecord>(new Func<ConditionalRecord, Stream>(Factory)) { ErrorPolicy = ItemErrorPolicy.Skip }
+            : new XmlMultiStreamLoader<ConditionalRecord>(new Func<ConditionalRecord, Stream>(Factory));
+
+        var items = new[] { new ConditionalRecord { Explode = true } }.ToAsyncEnumerable();
+        if (skip)
+        {
+            await loader.LoadAsync(items);
+        }
+        else
+        {
+            await Assert.ThrowsAnyAsync<Exception>(async () => await loader.LoadAsync(items));
+        }
+
+        var bytes = Assert.Single(destinations).ToArray();
+        var content = Encoding.UTF8.GetString(bytes);
+        Assert.Contains("<Explode>true</Explode>", content, StringComparison.Ordinal);
+        Assert.DoesNotContain("</ConditionalRecord>", content, StringComparison.Ordinal);
+        Assert.Throws<XmlException>(() => XDocument.Load(new MemoryStream(bytes)));
+    }
+
+
+    [Fact]
+    public async Task Loader_when_a_record_succeeds_writes_a_complete_document()
+    {
+        var destinations = new List<MemoryStream>();
+        var loader = new XmlMultiStreamLoader<ConditionalRecord>
+        (
+            new Func<ConditionalRecord, Stream>(_ =>
+            {
+                var stream = new MemoryStream();
+                destinations.Add(stream);
+                return stream;
+            })
+        );
+
+        await loader.LoadAsync(new[] { new ConditionalRecord { Explode = false } }.ToAsyncEnumerable());
+
+        var document = XDocument.Load(new MemoryStream(Assert.Single(destinations).ToArray()));
+        Assert.Equal("ok", document.Root!.Element("Value")!.Value);
     }
 
 

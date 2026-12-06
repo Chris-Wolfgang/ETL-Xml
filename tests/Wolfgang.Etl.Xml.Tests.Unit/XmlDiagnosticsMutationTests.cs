@@ -759,6 +759,25 @@ public sealed class XmlDiagnosticsMutationTests
     }
 
 
+    // ── MultiStream loader: a failed record leaves a visibly truncated document (#647) ──
+
+    [Fact]
+    public async Task MultiStreamLoader_when_flushing_a_failed_record_fails_logs_the_flush_failure_and_skips_the_record()
+    {
+        var logger = new CapturingLogger<XmlMultiStreamLoader<XmlMultiStreamErrorPolicyTests.ConditionalRecord>>();
+        var loader = new XmlMultiStreamLoader<XmlMultiStreamErrorPolicyTests.ConditionalRecord>(_ => new ThrowingFlushStream(), logger)
+        {
+            ErrorPolicy = ItemErrorPolicy.Skip,
+        };
+        var items = new[] { new XmlMultiStreamErrorPolicyTests.ConditionalRecord { Explode = true } };
+
+        await loader.LoadAsync(items.ToAsyncEnumerable());
+
+        Assert.Contains(logger.Messages, m => string.Equals(m, AbandonedFlushFailedMessage, StringComparison.Ordinal));
+        Assert.Equal(1, loader.CurrentErrorItemCount);
+    }
+
+
     private static IAsyncEnumerable<PersonRecord> FailOnFirstRecord() =>
         TwoPeople
             .ToAsyncEnumerable()
