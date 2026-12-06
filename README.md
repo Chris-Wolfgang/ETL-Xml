@@ -371,8 +371,11 @@ positionally still exist for binary compatibility but are hidden from IntelliSen
 ### Progress reporting
 
 ```csharp
-var extractor = new XmlSingleStreamExtractor<Person>(xmlStream);
-extractor.ReportingInterval = 100; // Report every 100ms
+var extractor = new XmlSingleStreamExtractor<Person>
+(
+    xmlStream,
+    new XmlSingleStreamExtractorOptions { ReportingInterval = 100 } // Report every 100ms
+);
 
 var progress = new Progress<XmlReport>(report =>
     Console.WriteLine($"Progress: {report.CurrentItemCount} items, {report.CurrentSkippedItemCount} skipped")
@@ -387,9 +390,15 @@ await loader.LoadAsync(transformer.TransformAsync(extractor.ExtractAsync(progres
 ### Skip and maximum item count
 
 ```csharp
-var extractor = new XmlSingleStreamExtractor<Person>(xmlStream);
-extractor.SkipItemCount = 10;     // Skip first 10 items
-extractor.MaximumItemCount = 5;   // Then take 5 items
+var extractor = new XmlSingleStreamExtractor<Person>
+(
+    xmlStream,
+    new XmlSingleStreamExtractorOptions
+    {
+        SkipItemCount = 10,     // Skip first 10 items
+        MaximumItemCount = 5,   // Then take 5 items
+    }
+);
 
 var transformer = new TestTransformer<Person>();
 var loader = new TestLoader<Person>(collectItems: true);
