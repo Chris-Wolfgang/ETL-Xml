@@ -134,6 +134,89 @@ public sealed class XmlMultiStreamErrorPolicyTests
     }
 
 
+    [Fact]
+    public async Task Loader_default_policy_when_the_stream_factory_throws_aborts_with_that_exception()
+    {
+        var loader = new XmlMultiStreamLoader<PersonRecord>(FactoryFailingFor("Bob"));
+
+        await Assert.ThrowsAsync<IOException>(async () =>
+            await loader.LoadAsync(People("Alice", "Bob", "Carol").ToAsyncEnumerable()));
+
+        Assert.Equal(1, loader.CurrentItemCount);
+        Assert.Equal(0, loader.CurrentErrorItemCount);
+    }
+
+
+    [Fact]
+    public async Task Loader_Skip_policy_when_the_stream_factory_throws_skips_that_record_and_loads_the_rest()
+    {
+        var loader = new XmlMultiStreamLoader<PersonRecord>(FactoryFailingFor("Bob"))
+        {
+            ErrorPolicy = ItemErrorPolicy.Skip,
+        };
+
+        await loader.LoadAsync(People("Alice", "Bob", "Carol").ToAsyncEnumerable());
+
+        Assert.Equal(2, loader.CurrentItemCount);
+        Assert.Equal(1, loader.CurrentErrorItemCount);
+    }
+
+
+    [Fact]
+    public async Task Loader_dead_letter_policy_when_the_stream_factory_throws_captures_the_item_number_and_exception()
+    {
+        var deadLetters = new List<ItemErrorContext>();
+        var loader = new XmlMultiStreamLoader<PersonRecord>(FactoryFailingFor("Bob"))
+        {
+            ErrorPolicy = ItemErrorPolicy.SkipAndDeadLetter(deadLetters),
+        };
+
+        await loader.LoadAsync(People("Alice", "Bob", "Carol").ToAsyncEnumerable());
+
+        var dead = Assert.Single(deadLetters);
+        Assert.Equal(2, dead.ItemNumber);
+        Assert.IsType<IOException>(dead.Exception);
+    }
+
+
+    [Fact]
+    public async Task Loader_Skip_policy_when_the_stream_factory_throws_OperationCanceledException_propagates_it()
+    {
+        var loader = new XmlMultiStreamLoader<PersonRecord>(new Func<PersonRecord, Stream>(_ => throw new OperationCanceledException()))
+        {
+            ErrorPolicy = ItemErrorPolicy.Skip,
+        };
+
+        await Assert.ThrowsAsync<OperationCanceledException>(async () =>
+            await loader.LoadAsync(People("Alice").ToAsyncEnumerable()));
+
+        Assert.Equal(0, loader.CurrentErrorItemCount);
+    }
+
+
+    [Fact]
+    public async Task Loader_Skip_policy_when_the_stream_factory_returns_null_still_throws_InvalidOperationException()
+    {
+        var loader = new XmlMultiStreamLoader<PersonRecord>(new Func<PersonRecord, Stream>(_ => null!))
+        {
+            ErrorPolicy = ItemErrorPolicy.Skip,
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            await loader.LoadAsync(People("Alice").ToAsyncEnumerable()));
+    }
+
+
+    private static Func<PersonRecord, Stream> FactoryFailingFor(string firstName) =>
+        person => string.Equals(person.FirstName, firstName, StringComparison.Ordinal)
+            ? throw new IOException($"cannot open the destination for {firstName}")
+            : new MemoryStream();
+
+
+    private static PersonRecord[] People(params string[] firstNames) =>
+        firstNames.Select(name => new PersonRecord { FirstName = name, LastName = "X", Age = 1 }).ToArray();
+
+
     private static Stream PersonStream(string firstName)
     {
         var record = new PersonRecord { FirstName = firstName, LastName = "X", Age = 1 };
