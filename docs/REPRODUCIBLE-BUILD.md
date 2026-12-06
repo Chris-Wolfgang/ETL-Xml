@@ -62,8 +62,9 @@ gh attestation verify SHA256SUMS.txt --repo Chris-Wolfgang/ETL-Xml
 
 ## Verify a published package
 
-You need the same **major .NET SDK** the release was built with (see the SDK line in
-`release.yaml` — `10.0.x` for current releases — plus `global.json` if the repo pins one).
+You need the same **major .NET SDK** the release was built with. `global.json` at the tagged
+commit is the authority: it pins the SDK (currently `11.0.100`, `rollForward: latestFeature`), so an
+older SDK major cannot build the tag.
 
 ```bash
 # 1. Get the exact published assembly hash (from the package on nuget.org)
