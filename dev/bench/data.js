@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796506856782,
+  "lastUpdate": 1796524080169,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "BenchmarkDotNet": [
@@ -5586,6 +5586,120 @@ window.BENCHMARK_DATA = {
             "value": 792984.5904947916,
             "unit": "ns",
             "range": "± 6848.837703639859"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2eeeddf12ce8912eab3099a8ac5f9d2a830506c2",
+          "message": "perf: give DeferredFileStream memory overloads and an async dispose (#660)\n\n* perf: give DeferredFileStream memory overloads and an async dispose (#655)\n\nOn net5.0+ DeferredFileStream only overrode the array-based async\nmembers, so ReadAsync(Memory)/WriteAsync(ReadOnlyMemory) went through\nthe base rent-and-copy fallback (CA1844) and DisposeAsync closed the\ninner async FileStream synchronously. Forward the memory overloads to\nthe inner stream and override DisposeAsync to await its DisposeAsync.\n\nCloses #655\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* perf: drop the no-op GC.SuppressFinalize from DeferredFileStream.DisposeAsync\n\nDeferredFileStream is sealed and neither it nor Stream declares a finalizer, so the call\ndid nothing. Addresses code-scanning alert 881 (InspectCode).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-05T21:19:42-05:00",
+          "tree_id": "ee797cd28bca6fa56647b5b35f26f038e868607c",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/2eeeddf12ce8912eab3099a8ac5f9d2a830506c2"
+        },
+        "date": 1796524077105,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 31925.372985839844,
+            "unit": "ns",
+            "range": "± 108.56926910974785"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 331338.0231119792,
+            "unit": "ns",
+            "range": "± 11348.361662036405"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 3237734.9479166665,
+            "unit": "ns",
+            "range": "± 41609.00924334156"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 13942.787399291992,
+            "unit": "ns",
+            "range": "± 229.23527485937564"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 135411.66805013022,
+            "unit": "ns",
+            "range": "± 1096.3298979189403"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 1376373.5149739583,
+            "unit": "ns",
+            "range": "± 9009.227082774161"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 18529.861623128254,
+            "unit": "ns",
+            "range": "± 202.57877691651788"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 150248.40690104166,
+            "unit": "ns",
+            "range": "± 1105.455909737044"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 1497022.1236979167,
+            "unit": "ns",
+            "range": "± 6299.25822296385"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 9105.043706258139,
+            "unit": "ns",
+            "range": "± 31.43911672609484"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 10)",
+            "value": 8041.150746663411,
+            "unit": "ns",
+            "range": "± 37.53915980136255"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 72079.77331542969,
+            "unit": "ns",
+            "range": "± 302.814683282907"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 100)",
+            "value": 60484.71431477865,
+            "unit": "ns",
+            "range": "± 160.2354413418593"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 1024902.5042317709,
+            "unit": "ns",
+            "range": "± 6338.886269323896"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 1000)",
+            "value": 747005.322265625,
+            "unit": "ns",
+            "range": "± 2679.9477884466137"
           }
         ]
       }
