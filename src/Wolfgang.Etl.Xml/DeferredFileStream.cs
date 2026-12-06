@@ -114,6 +114,16 @@ internal sealed class DeferredFileStream : Stream
 
 
 
+#if NET5_0_OR_GREATER
+    // Stream gained the memory overloads in netstandard2.1 / netcoreapp2.1; without these overrides
+    // the base implementations rent an array and copy through the array-based members (CA1844).
+    /// <inheritdoc />
+    public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        => Open().ReadAsync(buffer, cancellationToken);
+#endif
+
+
+
 #pragma warning disable RS0030
     /// <inheritdoc />
     public override void Write(byte[] buffer, int offset, int count) => Open().Write(buffer, offset, count);
@@ -124,6 +134,14 @@ internal sealed class DeferredFileStream : Stream
     /// <inheritdoc />
     public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         => Open().WriteAsync(buffer, offset, count, cancellationToken);
+
+
+
+#if NET5_0_OR_GREATER
+    /// <inheritdoc />
+    public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        => Open().WriteAsync(buffer, cancellationToken);
+#endif
 
 
 
@@ -152,4 +170,23 @@ internal sealed class DeferredFileStream : Stream
         // Stryker disable once Statement : Stream.Dispose(bool) in the base class does nothing.
         base.Dispose(disposing);
     }
+
+
+
+#if NET5_0_OR_GREATER
+    /// <inheritdoc />
+    /// <remarks>
+    /// The base <see cref="Stream.DisposeAsync"/> calls the synchronous <see cref="Stream.Dispose()"/>, which
+    /// would close (and flush) the inner async <see cref="FileStream"/> synchronously.
+    /// </remarks>
+    public override async ValueTask DisposeAsync()
+    {
+        _disposed = true;
+
+        if (_inner is not null)
+        {
+            await _inner.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+#endif
 }
