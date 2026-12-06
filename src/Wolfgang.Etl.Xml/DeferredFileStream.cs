@@ -187,9 +187,6 @@ internal sealed class DeferredFileStream : Stream
         {
             await _inner.DisposeAsync().ConfigureAwait(false);
         }
-
-        // Stryker disable once Statement : Stream declares no finalizer, so suppressing it changes nothing a caller can see.
-        GC.SuppressFinalize(this);
     }
 #endif
 }
