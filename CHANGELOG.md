@@ -20,6 +20,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 
+## [0.12.0] - 2026-12-07
+
+### Added
+
+- Wolfgang.Etl.Xml now also targets net11.0, and its unit tests run on it. The repository builds with the .NET 11 SDK (global.json); no target framework is removed. (#548)
+
+### Fixed
+
+- `XmlMultiStreamExtractor` and `XmlMultiStreamLoader` now use the same defaults as the single-stream stages when no `ReaderSettings` / `WriterSettings` are given: DTDs are prohibited and no resolver is used on every target framework (on .NET Framework the old default accepted a DOCTYPE), and each destination is written as UTF-8 with a byte-order mark and indented. Output bytes of the default multi-stream loader change (BOM added); supplying settings no longer switches to a different code path. (#571)
+- `XmlMultiStreamLoader<T>` now routes an exception thrown by the stream factory through `ErrorPolicy`, so a skip or dead-letter policy keeps loading past a destination that cannot be opened instead of aborting the run. (#648)
+- `XmlMultiStreamLoader<T>` no longer turns a record that fails part-way into a complete, well-formed document: the destination keeps the partial output with its elements unclosed, so it no longer reads back as a valid record with members missing. (#662)
+
+### Documentation
+
+- The README and the class remarks of all four stages now state that `XmlSerializer` does synchronous I/O on the caller's stream inside `ExtractAsync` / `LoadAsync` (so streams that forbid synchronous I/O, such as ASP.NET Core bodies with `AllowSynchronousIO = false`, fail), with an in-memory buffering workaround; the README's "async-first" wording now says it covers the library's own code only. (#568)
+
+### Internal
+
+- `PackageValidationBaselineVersion` advances to 0.11.0 now that the package is on the NuGet CDN, so the next release validates its API surface against what actually shipped. (#610)
+- The path-based pipeline factories now read and write through the memory-based `ReadAsync` / `WriteAsync` overloads and close the file asynchronously on `DisposeAsync` (net5.0 and later). (#660)
+- Mark the surviving Stryker mutants that no test can observe with `// Stryker disable once` comments, each with its reason; no behaviour change. (#400)
+
 ## [0.11.0] - 2026-11-23
 
 ### Added
@@ -302,7 +324,8 @@ Initial public release.
 ### Fixed
 - Dropped `netcoreapp3.1` from the test TFM matrix where the CI image does not provide the SDK ([#16](https://github.com/Chris-Wolfgang/ETL-Xml/pull/16)).
 
-[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Xml/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/ETL-Xml/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Chris-Wolfgang/ETL-Xml/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Chris-Wolfgang/ETL-Xml/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Chris-Wolfgang/ETL-Xml/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Chris-Wolfgang/ETL-Xml/compare/v0.8.1...v0.9.0
