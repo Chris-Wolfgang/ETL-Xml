@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796528378262,
+  "lastUpdate": 1796665853872,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "BenchmarkDotNet": [
@@ -5814,6 +5814,120 @@ window.BENCHMARK_DATA = {
             "value": 757730.9775390625,
             "unit": "ns",
             "range": "± 2626.7129190504693"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "31e026c5c6ea59f58c8ef9f146e03308b2819b0c",
+          "message": "Release v0.12.0 — net11.0 target, multi-stream defaults and error-policy fixes (#668)\n\n* release: v0.12.0\n\nBump Wolfgang.Etl.Xml 0.11.0 -> 0.12.0 and assemble the 8 changelog\nfragments into the [0.12.0] section. Minor bump per the 0.x policy (every\n0.x release is a minor bump); the cycle adds the net11.0 target and fixes\nthree multi-stream stage behaviours (#571, #648, #662).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:46:49-05:00",
+          "tree_id": "715fa6c460f118bdf8772bab89672cf61b42a8a0",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/31e026c5c6ea59f58c8ef9f146e03308b2819b0c"
+        },
+        "date": 1796665850931,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 40425.371602376305,
+            "unit": "ns",
+            "range": "± 312.66700865118645"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 401642.2001953125,
+            "unit": "ns",
+            "range": "± 1512.8225031998147"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 4004805.625,
+            "unit": "ns",
+            "range": "± 72900.1103180043"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 17585.838216145832,
+            "unit": "ns",
+            "range": "± 352.10885887420056"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 173590.5987955729,
+            "unit": "ns",
+            "range": "± 2944.8264979477894"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 1787861.0618489583,
+            "unit": "ns",
+            "range": "± 37953.77571228372"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 22999.262919108074,
+            "unit": "ns",
+            "range": "± 306.69794976564344"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 181486.78344726562,
+            "unit": "ns",
+            "range": "± 389.62054156473124"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 1827062.306640625,
+            "unit": "ns",
+            "range": "± 9769.024400374443"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 12117.003168741861,
+            "unit": "ns",
+            "range": "± 132.46097417693557"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 10)",
+            "value": 10965.007130940756,
+            "unit": "ns",
+            "range": "± 94.81097244035952"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 94728.58060709636,
+            "unit": "ns",
+            "range": "± 461.9684732447229"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 100)",
+            "value": 81169.3310546875,
+            "unit": "ns",
+            "range": "± 723.7117175855379"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 1149587.3723958333,
+            "unit": "ns",
+            "range": "± 17518.143836801635"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 1000)",
+            "value": 980352.6321614584,
+            "unit": "ns",
+            "range": "± 15528.637373960923"
           }
         ]
       }
