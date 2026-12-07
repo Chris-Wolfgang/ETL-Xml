@@ -16,7 +16,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/ETL-Xml/new/v0.11.0/apiSpec/new?filename=Wolfgang_Etl_Xml_XmlMultiStreamLoader_1.md&amp;value=---%0Auid%3A%20Wolfgang.Etl.Xml.XmlMultiStreamLoader%601%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/ETL-Xml/new/v0.12.0/apiSpec/new?filename=Wolfgang_Etl_Xml_XmlMultiStreamLoader_1.md&amp;value=---%0Auid%3A%20Wolfgang.Etl.Xml.XmlMultiStreamLoader%601%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -75,7 +75,7 @@
 
 
   <h1 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1" class="text-break">
-Class XmlMultiStreamLoader&lt;TRecord&gt;  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L44"><i class="bi bi-code-slash"></i></a>
+Class XmlMultiStreamLoader&lt;TRecord&gt;  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L62"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -205,10 +205,28 @@ serializes the item as a single XML document, and disposes the stream.
 The factory receives the item being written, allowing stream creation based on item properties
 (e.g., generating file names from record fields).</p>
 <p>
+An exception thrown by the factory, like a serialization failure, goes through the stage's
+<code>ErrorPolicy</code>, so a skip or dead-letter policy carries on past a destination that cannot be opened.
+A factory that returns <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null">null</a> still throws <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, and an
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.operationcanceledexception">OperationCanceledException</a> always propagates. A record that fails to serialize has already
+had its destination opened; that destination is left holding the partial output with its elements unclosed,
+so it does not parse as a well-formed document.
+</p>
+<p>
 Each document is written by <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.xml.serialization.xmlserializer">XmlSerializer</a> with its default namespaces, so the
 element carries the <code>xmlns:xsi</code> and <code>xmlns:xsd</code> declarations. This differs from
 <a class="xref" href="Wolfgang.Etl.Xml.XmlSingleStreamLoader-1.html">XmlSingleStreamLoader&lt;TRecord&gt;</a>, which writes its records without them inside a
 shared root element. Both forms read back through the matching extractor.
+</p>
+<p>
+<b>Synchronous I/O.</b> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.xml.serialization.xmlserializer">XmlSerializer</a> has no asynchronous API, so each
+record is written with synchronous write calls on the caller's stream even though this stage's API is
+asynchronous. A stream that forbids synchronous I/O (for example an ASP.NET Core request or response body with
+<code>AllowSynchronousIO = false</code>) makes the stage throw <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a>, and on file or
+network streams each buffer flush blocks a thread-pool thread. Workaround: use the
+<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.buffers.ibufferwriter-1">IBufferWriter&lt;T&gt;</a> overload with an in-memory writer such as <code>ArrayBufferWriter&lt;byte&gt;</code>,
+then <code>await destination.WriteAsync(writer.WrittenMemory)</code> for each record.
+Real asynchronous I/O is tracked in https://github.com/Chris-Wolfgang/ETL-Xml/issues/612.
 </p>
 </div>
 
@@ -221,7 +239,7 @@ shared root element. Both forms read back through the matching extractor.
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1__ctor_System_Func__0_System_Buffers_IBufferWriter_System_Byte___Microsoft_Extensions_Logging_ILogger_Wolfgang_Etl_Xml_XmlMultiStreamLoader__0___" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.#ctor(System.Func{`0,System.Buffers.IBufferWriter{System.Byte}},Microsoft.Extensions.Logging.ILogger{Wolfgang.Etl.Xml.XmlMultiStreamLoader{`0}})">
   XmlMultiStreamLoader(Func&lt;TRecord, IBufferWriter&lt;byte&gt;&gt;, ILogger&lt;XmlMultiStreamLoader&lt;TRecord&gt;&gt;?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L201"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L219"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Etl.Xml.XmlMultiStreamLoader-1.html">XmlMultiStreamLoader&lt;TRecord&gt;</a> class with an
@@ -268,7 +286,7 @@ of bytes to write it to.</p>
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1__ctor_System_Func__0_System_Buffers_IBufferWriter_System_Byte___Wolfgang_Etl_Xml_XmlMultiStreamLoaderOptions_Microsoft_Extensions_Logging_ILogger_Wolfgang_Etl_Xml_XmlMultiStreamLoader__0___" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.#ctor(System.Func{`0,System.Buffers.IBufferWriter{System.Byte}},Wolfgang.Etl.Xml.XmlMultiStreamLoaderOptions,Microsoft.Extensions.Logging.ILogger{Wolfgang.Etl.Xml.XmlMultiStreamLoader{`0}})">
   XmlMultiStreamLoader(Func&lt;TRecord, IBufferWriter&lt;byte&gt;&gt;, XmlMultiStreamLoaderOptions?, ILogger&lt;XmlMultiStreamLoader&lt;TRecord&gt;&gt;?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L283"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L301"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Etl.Xml.XmlMultiStreamLoader-1.html">XmlMultiStreamLoader&lt;TRecord&gt;</a> class writing to buffer writers, configured through an options record.</p>
@@ -315,7 +333,7 @@ public XmlMultiStreamLoader(Func&lt;TRecord, IBufferWriter&lt;byte&gt;&gt; buffe
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1__ctor_System_Func__0_System_IO_Stream__Microsoft_Extensions_Logging_ILogger_Wolfgang_Etl_Xml_XmlMultiStreamLoader__0___" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.#ctor(System.Func{`0,System.IO.Stream},Microsoft.Extensions.Logging.ILogger{Wolfgang.Etl.Xml.XmlMultiStreamLoader{`0}})">
   XmlMultiStreamLoader(Func&lt;TRecord, Stream&gt;, ILogger&lt;XmlMultiStreamLoader&lt;TRecord&gt;&gt;?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L106"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L124"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Etl.Xml.XmlMultiStreamLoader-1.html">XmlMultiStreamLoader&lt;TRecord&gt;</a> class
@@ -362,7 +380,7 @@ The loader will dispose the stream after writing.</p>
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1__ctor_System_Func__0_System_IO_Stream__Wolfgang_Etl_Xml_XmlMultiStreamLoaderOptions_Microsoft_Extensions_Logging_ILogger_Wolfgang_Etl_Xml_XmlMultiStreamLoader__0___" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.#ctor(System.Func{`0,System.IO.Stream},Wolfgang.Etl.Xml.XmlMultiStreamLoaderOptions,Microsoft.Extensions.Logging.ILogger{Wolfgang.Etl.Xml.XmlMultiStreamLoader{`0}})">
   XmlMultiStreamLoader(Func&lt;TRecord, Stream&gt;, XmlMultiStreamLoaderOptions?, ILogger&lt;XmlMultiStreamLoader&lt;TRecord&gt;&gt;?)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L258"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L276"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Wolfgang.Etl.Xml.XmlMultiStreamLoader-1.html">XmlMultiStreamLoader&lt;TRecord&gt;</a> class configured through an options record.</p>
@@ -413,7 +431,7 @@ public XmlMultiStreamLoader(Func&lt;TRecord, Stream&gt; streamFactory, XmlMultiS
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1_IsDryRun" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.IsDryRun">
   IsDryRun
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L359"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L377"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets or sets a value indicating whether the loader runs in <em>dry-run</em> mode.
@@ -454,7 +472,7 @@ writes nothing. Defaults to <a href="https://learn.microsoft.com/dotnet/csharp/l
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1_CreateProgressReport" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.CreateProgressReport">
   CreateProgressReport()
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L501"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L572"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates a progress report of type TProgress. This gives the derived class the opportunity to
@@ -488,7 +506,7 @@ implement a custom progress report that is specific to the loading process.</p>
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1_CreateProgressTimer_System_IProgress_Wolfgang_Etl_Xml_XmlReport__" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.CreateProgressTimer(System.IProgress{Wolfgang.Etl.Xml.XmlReport})">
   CreateProgressTimer(IProgress&lt;XmlReport&gt;)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L511"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L582"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Creates the <span class="xref">Wolfgang.Etl.Abstractions.IProgressTimer</span> used to drive progress callbacks.
@@ -529,7 +547,7 @@ Override this method in a derived class to inject a custom timer
 
   <h3 id="Wolfgang_Etl_Xml_XmlMultiStreamLoader_1_LoadWorkerAsync_System_Collections_Generic_IAsyncEnumerable__0__System_Threading_CancellationToken_" data-uid="Wolfgang.Etl.Xml.XmlMultiStreamLoader`1.LoadWorkerAsync(System.Collections.Generic.IAsyncEnumerable{`0},System.Threading.CancellationToken)">
   LoadWorkerAsync(IAsyncEnumerable&lt;TRecord&gt;, CancellationToken)
-  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L364"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View source" href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L382"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>This method is the core implementation of the loading logic and should be
@@ -575,7 +593,7 @@ overridden by derived classes.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.11.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L44" class="edit-link">Edit this page</a>
+          <a href="https://github.com/Chris-Wolfgang/ETL-Xml/blob/v0.12.0/src/Wolfgang.Etl.Xml/XmlMultiStreamLoader.cs/#L62" class="edit-link">Edit this page</a>
         </div>
 
 

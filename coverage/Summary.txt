@@ -1,26 +1,26 @@
 Summary
-  Generated on: 11/24/2026 - 12:43:07 AM
-  Coverage date: 11/24/2026 - 12:43:03 AM - 11/24/2026 - 12:43:05 AM
+  Generated on: 12/7/2026 - 6:00:00 PM
+  Coverage date: 12/7/2026 - 5:59:54 PM - 12/7/2026 - 5:59:58 PM
   Parser: MultiReport (3x Cobertura)
   Assemblies: 4
-  Classes: 56
-  Files: 51
+  Classes: 58
+  Files: 52
   Line coverage: 99.6%
-  Covered lines: 3739
-  Uncovered lines: 14
-  Coverable lines: 3753
-  Total lines: 10099
-  Branch coverage: 85.8% (599 of 698)
-  Covered branches: 599
-  Total branches: 698
-  Method coverage: 99% (544 of 549)
-  Full method coverage: 98.5% (541 of 549)
-  Covered methods: 544
-  Fully covered methods: 541
-  Total methods: 549
+  Covered lines: 4190
+  Uncovered lines: 13
+  Coverable lines: 4203
+  Total lines: 11194
+  Branch coverage: 87% (630 of 724)
+  Covered branches: 630
+  Total branches: 724
+  Method coverage: 99.1% (609 of 614)
+  Full method coverage: 98.8% (607 of 614)
+  Covered methods: 609
+  Fully covered methods: 607
+  Total methods: 614
 
-Wolfgang.Etl.Xml                                                             98%
-  Wolfgang.Etl.Xml.BufferWriterStream                                      97.1%
+Wolfgang.Etl.Xml                                                           98.2%
+  Wolfgang.Etl.Xml.BufferWriterStream                                       100%
   Wolfgang.Etl.Xml.DeferredFileStream                                       100%
   Wolfgang.Etl.Xml.EtlPipelineXmlSinkExtensions                             100%
   Wolfgang.Etl.Xml.EtlPipelineXmlSourceExtensions                           100%
@@ -28,7 +28,7 @@ Wolfgang.Etl.Xml                                                             98%
   Wolfgang.Etl.Xml.XmlMetrics                                               100%
   Wolfgang.Etl.Xml.XmlMultiStreamExtractor<T>                               100%
   Wolfgang.Etl.Xml.XmlMultiStreamExtractorOptions                           100%
-  Wolfgang.Etl.Xml.XmlMultiStreamLoader<T>                                 95.5%
+  Wolfgang.Etl.Xml.XmlMultiStreamLoader<T>                                 95.9%
   Wolfgang.Etl.Xml.XmlMultiStreamLoaderOptions                              100%
   Wolfgang.Etl.Xml.XmlReport                                                100%
   Wolfgang.Etl.Xml.XmlSerialization                                         100%
@@ -55,6 +55,7 @@ Wolfgang.Etl.Xml.Tests.Unit                                                 100%
   Wolfgang.Etl.Xml.Tests.Unit.ExplodingMetricProbe                          100%
   Wolfgang.Etl.Xml.Tests.Unit.Globalization.GlobalizationTests              100%
   Wolfgang.Etl.Xml.Tests.Unit.MetricProbe                                   100%
+  Wolfgang.Etl.Xml.Tests.Unit.RequestCountingBufferWriter                   100%
   Wolfgang.Etl.Xml.Tests.Unit.TestBufferWriter                              100%
   Wolfgang.Etl.Xml.Tests.Unit.TestModels.CapturingMemoryStream              100%
   Wolfgang.Etl.Xml.Tests.Unit.TestModels.CountingStreamFactory              100%
@@ -69,6 +70,7 @@ Wolfgang.Etl.Xml.Tests.Unit                                                 100%
   Wolfgang.Etl.Xml.Tests.Unit.XmlInjectedProgressTimerTests                 100%
   Wolfgang.Etl.Xml.Tests.Unit.XmlLoaderBufferWriterTests                    100%
   Wolfgang.Etl.Xml.Tests.Unit.XmlMetricsTests                               100%
+  Wolfgang.Etl.Xml.Tests.Unit.XmlMultiStreamDefaultSettingsTests            100%
   Wolfgang.Etl.Xml.Tests.Unit.XmlMultiStreamErrorPolicyTests                100%
   Wolfgang.Etl.Xml.Tests.Unit.XmlMultiStreamExtractorTests                  100%
   Wolfgang.Etl.Xml.Tests.Unit.XmlMultiStreamLoaderDryRunContractTests       100%
