@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795092249568,
+  "lastUpdate": 1796703275555,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "Xml shadow workloads": [
@@ -2590,6 +2590,76 @@ window.BENCHMARK_DATA = {
             "value": 1800866207.3333333,
             "unit": "ns",
             "range": "± 28811828.818303432"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "423cda61de8375423ca342fd22c81abd767d365c",
+          "message": "chore(pack): advance PackageValidation baseline to 0.12.0 (#671)\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-08T03:23:01Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/423cda61de8375423ca342fd22c81abd767d365c"
+        },
+        "date": 1796703274151,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.Extract(RecordCount: 1000)",
+            "value": 1046503.4895833334,
+            "unit": "ns",
+            "range": "± 7756.355919466191"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.Load(RecordCount: 1000)",
+            "value": 450724.388671875,
+            "unit": "ns",
+            "range": "± 11575.982579875505"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.RoundTrip(RecordCount: 1000)",
+            "value": 1485443.123046875,
+            "unit": "ns",
+            "range": "± 23762.886919860935"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.ConcurrentExtractors(RecordCount: 1000)",
+            "value": 16795733.927083332,
+            "unit": "ns",
+            "range": "± 229675.16904528195"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.Extract(RecordCount: 100000)",
+            "value": 107949849.33333333,
+            "unit": "ns",
+            "range": "± 2776032.308445277"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.Load(RecordCount: 100000)",
+            "value": 46240449.666666664,
+            "unit": "ns",
+            "range": "± 510559.40633023006"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.RoundTrip(RecordCount: 100000)",
+            "value": 174093318.66666666,
+            "unit": "ns",
+            "range": "± 14832035.373012036"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.ShadowWorkloads.XmlShadowWorkloads.ConcurrentExtractors(RecordCount: 100000)",
+            "value": 1821856191.6666667,
+            "unit": "ns",
+            "range": "± 7971832.533450908"
           }
         ]
       }
