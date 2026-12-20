@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797142254360,
+  "lastUpdate": 1797746948022,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "Stryker mutation score": [
@@ -401,6 +401,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/0e83b4b11a0ae65e75a7378c4c3ab1836c874fb2"
         },
         "date": 1797142247144,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Etl.Xml.Tests.Unit)",
+            "value": 100,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "695adc625976f848f160d628f771a3e5762e2ceb",
+          "message": "docs(review): add the review flow map (#674)\n\nAreas, invariants and end-to-end flows that the thorough code review traces in this repo.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-16T03:49:34Z",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/695adc625976f848f160d628f771a3e5762e2ceb"
+        },
+        "date": 1797746941028,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
