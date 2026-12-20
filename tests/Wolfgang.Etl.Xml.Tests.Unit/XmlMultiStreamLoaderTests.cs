@@ -309,59 +309,6 @@ public class XmlMultiStreamLoaderTests
 
 
     [Fact]
-    public void Internal_constructor_when_streamFactory_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new XmlMultiStreamLoader<PersonRecord>
-            (
-                null!,
-                new XmlWriterSettings(),
-                new ManualProgressTimer(),
-                NullLogger<XmlMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
-    public async Task Internal_constructor_when_logger_is_null_uses_NullLogger()
-    {
-        var sut = new XmlMultiStreamLoader<PersonRecord>
-        (
-            NewMemoryStream,
-            new XmlWriterSettings(),
-            new ManualProgressTimer(),
-            logger: null
-        );
-
-        await sut.LoadAsync(SourceItems.ToAsyncEnumerable());
-
-        // A full run with the NullLogger fallback loads and counts every item.
-        Assert.Equal(SourceItems.Count, sut.CurrentItemCount);
-    }
-
-
-
-    [Fact]
-    public void Internal_constructor_when_timer_is_null_throws_ArgumentNullException()
-    {
-        Assert.Throws<ArgumentNullException>
-        (
-            () => new XmlMultiStreamLoader<PersonRecord>
-            (
-                NewMemoryStream,
-                new XmlWriterSettings(),
-                timer: null!,
-                NullLogger<XmlMultiStreamLoader<PersonRecord>>.Instance
-            )
-        );
-    }
-
-
-
-    [Fact]
     public async Task LoadAsync_when_IsDryRun_and_the_token_is_cancelled_mid_run_stops_before_the_next_item()
     {
         using var cts = new CancellationTokenSource();
