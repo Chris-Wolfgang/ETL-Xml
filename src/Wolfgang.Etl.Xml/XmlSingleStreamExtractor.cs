@@ -76,9 +76,7 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
         new("etl.component", "XmlSingleStream"),
         new("etl.record_type", typeof(TRecord).Name),
     };
-    private readonly IProgressTimer? _progressTimer;
     private readonly bool _leaveOpen;
-    private bool _progressTimerWired;
 
 
 
@@ -173,8 +171,7 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
             stream,
             settings: readerSettings ?? throw new ArgumentNullException(nameof(readerSettings)),
             options: options,
-            logger: logger ?? throw new ArgumentNullException(nameof(logger)),
-            timer: null
+            logger: logger ?? throw new ArgumentNullException(nameof(logger))
         )
     {
     }
@@ -216,61 +213,27 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
         XmlSingleStreamExtractorOptions? options,
         ILogger<XmlSingleStreamExtractor<TRecord>>? logger = null
     )
-        : this(stream, settings: null, options: options, logger: logger, timer: null)
+        : this(stream, settings: null, options: options, logger: logger)
     {
     }
 
 
 
-    // The single initialization path. Every public and internal constructor delegates here, so
+    // The single initialization path. Every public constructor delegates here, so
     // there is exactly one place that resolves options -> _leaveOpen.
     private XmlSingleStreamExtractor
     (
         Stream stream,
         XmlReaderSettings? settings,
         XmlSingleStreamExtractorOptions? options,
-        ILogger? logger,
-        IProgressTimer? timer
+        ILogger? logger
     )
         : base(options)
     {
         _stream = stream ?? throw new ArgumentNullException(nameof(stream));
         _readerSettings = settings ?? options?.ReaderSettings;
         _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer;
         _leaveOpen = (options ?? new XmlSingleStreamExtractorOptions()).LeaveOpen;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="XmlSingleStreamExtractor{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream containing XML data to read from.</param>
-    /// <param name="readerSettings">The XML reader settings to use for deserialization.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    /// <param name="options">
-    /// Options that control extractor behaviour. When <c>null</c>, defaults are used.
-    /// </param>
-    internal XmlSingleStreamExtractor
-    (
-        Stream stream,
-        XmlReaderSettings readerSettings,
-        IProgressTimer timer,
-        XmlSingleStreamExtractorOptions? options = null,
-        ILogger? logger = null
-    )
-        : this
-        (
-            stream,
-            settings: readerSettings ?? throw new ArgumentNullException(nameof(readerSettings)),
-            options: options,
-            logger: logger,
-            timer: timer ?? throw new ArgumentNullException(nameof(timer))
-        )
-    {
     }
 
 
@@ -450,23 +413,4 @@ public sealed class XmlSingleStreamExtractor<[DynamicallyAccessedMembers(XmlSeri
             CurrentItemCount,
             CurrentSkippedItemCount
         );
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<XmlReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (!_progressTimerWired)
-            {
-                _progressTimerWired = true;
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 }

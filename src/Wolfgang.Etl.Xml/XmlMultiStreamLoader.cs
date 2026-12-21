@@ -73,8 +73,6 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
     private readonly XmlWriterSettings? _writerSettings;
     private static readonly XmlSerializer Serializer = XmlSerialization.CreateSerializer(typeof(TRecord));
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
-    private bool _progressTimerWired;
 
 
 
@@ -336,32 +334,6 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
 
 
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="XmlMultiStreamLoader{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="streamFactory">
-    /// A factory function that receives the item to be written and returns a <see cref="Stream"/> to write it to.
-    /// </param>
-    /// <param name="writerSettings">The XML writer settings to use for serialization.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    internal XmlMultiStreamLoader
-    (
-        Func<TRecord, Stream> streamFactory,
-        XmlWriterSettings writerSettings,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-    {
-        _streamFactory = streamFactory ?? throw new ArgumentNullException(nameof(streamFactory));
-        _writerSettings = writerSettings ?? throw new ArgumentNullException(nameof(writerSettings));
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
-    }
-
-
-
     private bool _isDryRun;
 
 
@@ -575,23 +547,4 @@ public sealed class XmlMultiStreamLoader<[DynamicallyAccessedMembers(XmlSerializ
             CurrentItemCount,
             CurrentSkippedItemCount
         );
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<XmlReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (!_progressTimerWired)
-            {
-                _progressTimerWired = true;
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 }
