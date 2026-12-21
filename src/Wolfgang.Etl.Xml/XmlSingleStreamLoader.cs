@@ -79,9 +79,7 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
     private static readonly XmlSerializer Serializer = XmlSerialization.CreateSerializer(typeof(TRecord));
     private readonly string _rootElementName;
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
     private readonly bool _leaveOpen;
-    private bool _progressTimerWired;
 
 
 
@@ -184,8 +182,7 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
             stream,
             settings: writerSettings ?? throw new ArgumentNullException(nameof(writerSettings)),
             options: options,
-            logger: logger ?? throw new ArgumentNullException(nameof(logger)),
-            timer: null
+            logger: logger ?? throw new ArgumentNullException(nameof(logger))
         )
     {
     }
@@ -231,28 +228,26 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
         XmlSingleStreamLoaderOptions? options,
         ILogger<XmlSingleStreamLoader<TRecord>>? logger = null
     )
-        : this(stream, settings: null, options: options, logger: logger, timer: null)
+        : this(stream, settings: null, options: options, logger: logger)
     {
     }
 
 
 
-    // The single initialization path. Every public and internal constructor delegates here, so
+    // The single initialization path. Every public constructor delegates here, so
     // there is exactly one place that resolves options -> _leaveOpen / _rootElementName.
     private XmlSingleStreamLoader
     (
         Stream stream,
         XmlWriterSettings? settings,
         XmlSingleStreamLoaderOptions? options,
-        ILogger? logger,
-        IProgressTimer? timer
+        ILogger? logger
     )
         : base(options)
     {
         _stream = stream ?? throw new ArgumentNullException(nameof(stream));
         _writerSettings = settings ?? options?.WriterSettings;
         _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer;
         var resolved = options ?? new XmlSingleStreamLoaderOptions();
         _leaveOpen = resolved.LeaveOpen;
         _rootElementName = ResolveRootElementName(resolved.RootElementName);
@@ -385,38 +380,6 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
         ILogger<XmlSingleStreamLoader<TRecord>>? logger = null
     )
         : this(new BufferWriterStream(bufferWriter ?? throw new ArgumentNullException(nameof(bufferWriter))), options, logger)
-    {
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="XmlSingleStreamLoader{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="stream">The stream to write XML data to.</param>
-    /// <param name="writerSettings">The XML writer settings to use for serialization.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    /// <param name="options">
-    /// Options that control loader behaviour. When <c>null</c>, defaults are used.
-    /// </param>
-    internal XmlSingleStreamLoader
-    (
-        Stream stream,
-        XmlWriterSettings writerSettings,
-        IProgressTimer timer,
-        XmlSingleStreamLoaderOptions? options = null,
-        ILogger? logger = null
-    )
-        : this
-        (
-            stream,
-            settings: writerSettings ?? throw new ArgumentNullException(nameof(writerSettings)),
-            options: options,
-            logger: logger,
-            timer: timer ?? throw new ArgumentNullException(nameof(timer))
-        )
     {
     }
 
@@ -673,23 +636,4 @@ public sealed class XmlSingleStreamLoader<[DynamicallyAccessedMembers(XmlSeriali
             CurrentItemCount,
             CurrentSkippedItemCount
         );
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<XmlReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (!_progressTimerWired)
-            {
-                _progressTimerWired = true;
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 }
