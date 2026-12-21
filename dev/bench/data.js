@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796921400356,
+  "lastUpdate": 1797865546476,
   "repoUrl": "https://github.com/Chris-Wolfgang/ETL-Xml",
   "entries": {
     "BenchmarkDotNet": [
@@ -6270,6 +6270,120 @@ window.BENCHMARK_DATA = {
             "value": 870141.2272135416,
             "unit": "ns",
             "range": "± 13743.267221218077"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d14153c60718ad0484de65884583684cb2b76574",
+          "message": "refactor: retire per-component progress-timer plumbing (TestKit timer harness) (#677)\n\nTestKit's ManualProgressTimerCore + WithManualProgressTimer(...) drives a\nstage's progress timer through the base classes' internal timer-core seam,\nso the stages no longer need their own timer-injection plumbing. Retired on\nXmlSingleStreamExtractor, XmlMultiStreamExtractor, XmlSingleStreamLoader\nand XmlMultiStreamLoader:\n\n- the internal (..., IProgressTimer timer, ...) constructor\n- the private IProgressTimer? _progressTimer field\n- the private _progressTimerWired flag\n- the protected override CreateProgressTimer(...)\n- the timer parameter of the private canonical constructor (single-stream\n  stages)\n\nThe base class's default CreateProgressTimer is inherited, so runtime\nbehaviour is unchanged. The stages are sealed, so the override was never\nin PublicAPI.*.txt and no baseline entries move.\n\nTests:\n- XmlInjectedProgressTimerTests -> XmlProgressTimerTickTests: the four\n  \"timer fires reports progress\" tests now attach a ManualProgressTimerCore\n  with WithManualProgressTimer and Tick() it mid-run. The four\n  \"run twice subscribes once\" tests pinned the removed _progressTimerWired\n  guard and are removed with it.\n- Removed the tests that only exercised the retired internal constructor\n  (null-argument checks, NullLogger fallback, logger forwarding).\n\nAlso updates docs/review/flows.md (I3, F6) and adds an internal changelog\nfragment.\n\nRefs Chris-Wolfgang/ETL-Abstractions#352\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-21T10:03:09-05:00",
+          "tree_id": "a7ba354f892978221c4b37d8e9789a3ba4d26858",
+          "url": "https://github.com/Chris-Wolfgang/ETL-Xml/commit/d14153c60718ad0484de65884583684cb2b76574"
+        },
+        "date": 1797865543927,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 32271.63442993164,
+            "unit": "ns",
+            "range": "± 577.3201369951361"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 281811.89298502606,
+            "unit": "ns",
+            "range": "± 9652.877328125327"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 2727055.1953125,
+            "unit": "ns",
+            "range": "± 6292.8570530124425"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 12421.357854207357,
+            "unit": "ns",
+            "range": "± 302.1978574823797"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 126663.07352701823,
+            "unit": "ns",
+            "range": "± 3772.197962766116"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlMultiStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 1259477.1217447917,
+            "unit": "ns",
+            "range": "± 17849.618522068708"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 10)",
+            "value": 16805.814615885418,
+            "unit": "ns",
+            "range": "± 402.500921695727"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 100)",
+            "value": 130267.2119954427,
+            "unit": "ns",
+            "range": "± 4007.011999568125"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamExtractorBenchmarks.ExtractAsync(ItemCount: 1000)",
+            "value": 1267445.3828125,
+            "unit": "ns",
+            "range": "± 36614.95835310273"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 10)",
+            "value": 7784.306678771973,
+            "unit": "ns",
+            "range": "± 106.75314341828485"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 10)",
+            "value": 6662.726303100586,
+            "unit": "ns",
+            "range": "± 84.96236164363056"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 100)",
+            "value": 58238.45090738932,
+            "unit": "ns",
+            "range": "± 1108.1552948618903"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 100)",
+            "value": 48561.55204264323,
+            "unit": "ns",
+            "range": "± 140.0793423593147"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadAsync(ItemCount: 1000)",
+            "value": 704399.787109375,
+            "unit": "ns",
+            "range": "± 15282.918144492689"
+          },
+          {
+            "name": "Wolfgang.Etl.Xml.Benchmarks.XmlSingleStreamLoaderBenchmarks.LoadNoIndentAsync(ItemCount: 1000)",
+            "value": 632002.3173828125,
+            "unit": "ns",
+            "range": "± 7129.234265623545"
           }
         ]
       }
