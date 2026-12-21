@@ -70,8 +70,6 @@ public sealed class XmlMultiStreamExtractor<[DynamicallyAccessedMembers(XmlSeria
     private readonly XmlReaderSettings? _readerSettings;
     private static readonly XmlSerializer Serializer = XmlSerialization.CreateSerializer(typeof(TRecord));
     private readonly ILogger _logger;
-    private readonly IProgressTimer? _progressTimer;
-    private bool _progressTimerWired;
 
 
 
@@ -183,30 +181,6 @@ public sealed class XmlMultiStreamExtractor<[DynamicallyAccessedMembers(XmlSeria
         _streams = streams ?? throw new ArgumentNullException(nameof(streams));
         _readerSettings = options?.ReaderSettings;
         _logger = logger ?? (ILogger)NullLogger.Instance;
-    }
-
-
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="XmlMultiStreamExtractor{TRecord}"/> class
-    /// with an injected progress timer for testing.
-    /// </summary>
-    /// <param name="streams">An enumerable of streams, each containing a single XML document.</param>
-    /// <param name="readerSettings">The XML reader settings to use for deserialization.</param>
-    /// <param name="timer">The progress timer to inject.</param>
-    /// <param name="logger">An optional logger instance for diagnostic output.</param>
-    internal XmlMultiStreamExtractor
-    (
-        IEnumerable<Stream> streams,
-        XmlReaderSettings readerSettings,
-        IProgressTimer timer,
-        ILogger? logger = null
-    )
-    {
-        _streams = streams ?? throw new ArgumentNullException(nameof(streams));
-        _readerSettings = readerSettings ?? throw new ArgumentNullException(nameof(readerSettings));
-        _logger = logger ?? NullLogger.Instance;
-        _progressTimer = timer ?? throw new ArgumentNullException(nameof(timer));
     }
 
 
@@ -361,23 +335,4 @@ public sealed class XmlMultiStreamExtractor<[DynamicallyAccessedMembers(XmlSeria
             CurrentItemCount,
             CurrentSkippedItemCount
         );
-
-
-
-    /// <inheritdoc />
-    protected override IProgressTimer CreateProgressTimer(IProgress<XmlReport> progress)
-    {
-        if (_progressTimer is not null)
-        {
-            if (!_progressTimerWired)
-            {
-                _progressTimerWired = true;
-                _progressTimer.Elapsed += () => progress.Report(CreateProgressReport());
-            }
-
-            return _progressTimer;
-        }
-
-        return base.CreateProgressTimer(progress);
-    }
 }

@@ -143,25 +143,6 @@ public sealed class XmlDiagnosticsMutationTests
 
 
     [Fact]
-    public async Task MultiStreamExtractor_ctor_when_given_a_timer_forwards_the_logger()
-    {
-        var logger = new CapturingLogger<XmlMultiStreamExtractor<PersonRecord>>();
-        var extractor = new XmlMultiStreamExtractor<PersonRecord>
-        (
-            SerializeEach(TwoPeople),
-            new XmlReaderSettings(),
-            new ManualProgressTimer(),
-            logger
-        );
-
-        await DrainAsync(extractor);
-
-        Assert.Contains(logger.Messages, m => m.Contains("Reading stream 0.", StringComparison.Ordinal));
-    }
-
-
-
-    [Fact]
     public async Task MultiStreamLoader_ctor_when_given_writerSettings_forwards_the_logger()
     {
         var logger = new CapturingLogger<XmlMultiStreamLoader<PersonRecord>>();
@@ -172,24 +153,6 @@ public sealed class XmlDiagnosticsMutationTests
         Assert.Contains(logger.Messages, m => m.Contains("Loaded item 1 to stream 0.", StringComparison.Ordinal));
     }
 
-
-
-    [Fact]
-    public async Task MultiStreamLoader_ctor_when_given_a_timer_forwards_the_logger()
-    {
-        var logger = new CapturingLogger<XmlMultiStreamLoader<PersonRecord>>();
-        var loader = new XmlMultiStreamLoader<PersonRecord>
-        (
-            _ => new MemoryStream(),
-            new XmlWriterSettings(),
-            new ManualProgressTimer(),
-            logger
-        );
-
-        await loader.LoadAsync(TwoPeople.ToAsyncEnumerable());
-
-        Assert.Contains(logger.Messages, m => m.Contains("Loaded item 1 to stream 0.", StringComparison.Ordinal));
-    }
 
 
     // ── Exception messages (Stryker string-mutation survivors) ───────────────
